@@ -1,0 +1,3 @@
+# One web page per line. Optionally add " | Title" to set the title.
+# Lines starting with # are ignored. Example:
+# https://en.wikipedia.org/wiki/Retrieval-augmented_generation | Retrieval-augmented generation (Wikipedia)
