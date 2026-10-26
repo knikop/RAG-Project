@@ -63,3 +63,34 @@ def format_hits(query: str, hits: list[dict], preview: int = 300) -> str:
                      f"   {snippet}…\n")
     return "\n".join(lines)
 
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("query", nargs="?", help="question to search for")
+    ap.add_argument("-k", type=int, default=DEFAULT_TOP_K)
+    ap.add_argument("--unique-docs", action="store_true", help="one chunk per document")
+    ap.add_argument("--queries", help="text file with one query per line")
+    ap.add_argument("--out", help="save results as Markdown (with --queries)")
+    args = ap.parse_args()
+
+    retriever = Retriever()
+    print(f"Loaded {retriever.index.ntotal} chunks · {retriever.info['embedder']}")
+
+    if args.queries:
+        queries = [q.strip() for q in open(args.queries, encoding="utf-8") if q.strip()]
+        report = "".join(format_hits(q, retriever.search(q, args.k, args.unique_docs))
+                         for q in queries)
+        print(report)
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as f:
+                f.write(f"# Manual retrieval check (k={args.k})\n{report}")
+            print(f"\nSaved to {args.out}")
+    elif args.query:
+        print(format_hits(args.query, retriever.search(args.query, args.k, args.unique_docs)))
+    else:
+        while (q := input("\nQuery (empty to quit): ").strip()):
+            print(format_hits(q, retriever.search(q, args.k, args.unique_docs)))
+
+
+if __name__ == "__main__":
+    main()
