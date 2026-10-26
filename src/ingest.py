@@ -77,3 +77,43 @@ def build_chunks() -> list[dict]:
                 "n_words": len(chunk.split()), "text": chunk,
             })
     return records
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true", help="chunk only, no embedding")
+    args = ap.parse_args()
+
+    chunks = build_chunks()
+    sizes = [c["n_words"] for c in chunks]
+    n_docs = len({c["doc_id"] for c in chunks})
+    print(f"{n_docs} documents → {len(chunks)} chunks "
+          f"(size {CHUNK_SIZE_WORDS} words, overlap {CHUNK_OVERLAP_WORDS})")
+    print(f"Chunk words: min {min(sizes)} | median {int(statistics.median(sizes))} | max {max(sizes)}")
+    if args.dry_run:
+        print("\nExample chunk:\n" + "-" * 60 + f"\n{chunks[len(chunks) // 2]['text'][:1200]}")
+        return
+
+    embedder = get_embedder()
+    print(f"Embedding with {embedder.name} …")
+    vectors = embedder.embed_documents([c["text"] for c in chunks], [c["title"] for c in chunks])
+
+    index = faiss.IndexFlatIP(vectors.shape[1])  # exact search; fine for thousands of chunks
+    index.add(vectors)
+
+    INDEX_DIR.mkdir(parents=True, exist_ok=True)
+    faiss.write_index(index, str(INDEX_DIR / "faiss.index"))
+    with (INDEX_DIR / "chunks.jsonl").open("w", encoding="utf-8") as f:
+        for c in chunks:
+            f.write(json.dumps(c, ensure_ascii=False) + "\n")
+    (INDEX_DIR / "index_info.json").write_text(json.dumps({
+        "embedder": embedder.name, "dim": int(vectors.shape[1]),
+        "n_chunks": len(chunks), "n_docs": n_docs,
+        "chunk_size_words": CHUNK_SIZE_WORDS, "chunk_overlap_words": CHUNK_OVERLAP_WORDS,
+        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }, indent=2))
+    print(f"\nSaved index with {index.ntotal} vectors to {INDEX_DIR}")
+
+
+if __name__ == "__main__":
+    main()
