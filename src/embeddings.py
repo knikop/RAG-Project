@@ -80,7 +80,7 @@ class GeminiEmbedder:
 
 
 class LocalEmbedder:
-    """sentence-transformers model running on your own CPU. Free, no API key.
+    """sentence-transformers model running on own CPU. Free, no API key.
     Requires: pip install sentence-transformers"""
 
     def __init__(self, model: str = LOCAL_EMBED_MODEL):
