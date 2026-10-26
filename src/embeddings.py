@@ -78,3 +78,26 @@ class GeminiEmbedder:
             query = f"task: question answering | query: {query}"
         return _normalize(self._call([query], "QUESTION_ANSWERING"))[0]
 
+
+class LocalEmbedder:
+    """sentence-transformers model running on your own CPU. Free, no API key.
+    Requires: pip install sentence-transformers"""
+
+    def __init__(self, model: str = LOCAL_EMBED_MODEL):
+        from sentence_transformers import SentenceTransformer
+        self.model = SentenceTransformer(model)
+        self.name = f"local:{model}"
+
+    def embed_documents(self, texts: list[str], titles: list[str] | None = None) -> np.ndarray:
+        return _normalize(self.model.encode(texts, batch_size=32, show_progress_bar=True))
+
+    def embed_query(self, query: str) -> np.ndarray:
+        return _normalize(self.model.encode([query]))[0]
+
+
+def get_embedder(backend: str = EMBED_BACKEND):
+    if backend == "gemini":
+        return GeminiEmbedder()
+    if backend == "local":
+        return LocalEmbedder()
+    raise ValueError(f"Unknown EMBED_BACKEND '{backend}' (use 'gemini' or 'local')")
