@@ -38,3 +38,29 @@ def split_into_units(text: str, max_words: int) -> list[str]:
             for i in range(0, len(words), max_words):
                 units.append(" ".join(words[i:i + max_words]))
     return units
+
+
+def chunk_text(text: str, size: int = CHUNK_SIZE_WORDS,
+               overlap: int = CHUNK_OVERLAP_WORDS) -> list[str]:
+    """Greedily pack paragraphs into ~`size`-word chunks. Each new chunk starts
+    with the last `overlap` words of the previous one so ideas that straddle a
+    boundary still appear whole in at least one chunk."""
+    chunks, current, current_len = [], [], 0
+    for unit in split_into_units(text, max(size - overlap, 1)):  # leaves room for the overlap
+        n = len(unit.split())
+        if current and current_len + n > size:
+            chunks.append("\n\n".join(current))
+            tail = " ".join(chunks[-1].split()[-overlap:]) if overlap else ""
+            current, current_len = ([tail], len(tail.split())) if tail else ([], 0)
+        current.append(unit)
+        current_len += n
+    if current:
+        last = "\n\n".join(current)
+        # Avoid a tiny final chunk that is mostly overlap: merge it backwards.
+        if chunks and len(last.split()) < overlap * 2:
+            chunks[-1] += "\n\n" + " ".join(last.split()[overlap:])
+        else:
+            chunks.append(last)
+    return chunks
+
+
