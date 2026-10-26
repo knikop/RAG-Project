@@ -20,3 +20,21 @@ import faiss
 from src.config import (CHUNK_OVERLAP_WORDS, CHUNK_SIZE_WORDS, INDEX_DIR, METADATA_FILE,
                         PROCESSED_DIR)
 from src.embeddings import get_embedder
+
+
+def split_into_units(text: str, max_words: int) -> list[str]:
+    """Split into paragraphs; break any paragraph longer than max_words into sentences."""
+    units = []
+    for para in re.split(r"\n\s*\n", text):
+        para = para.strip()
+        if not para:
+            continue
+        if len(para.split()) <= max_words:
+            units.append(para)
+            continue
+        for sent in re.split(r"(?<=[.!?])\s+", para):
+            words = sent.split()
+            # A single giant "sentence" (e.g. a table) gets hard-split by words.
+            for i in range(0, len(words), max_words):
+                units.append(" ".join(words[i:i + max_words]))
+    return units
