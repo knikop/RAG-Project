@@ -64,3 +64,16 @@ def chunk_text(text: str, size: int = CHUNK_SIZE_WORDS,
     return chunks
 
 
+def build_chunks() -> list[dict]:
+    docs = [json.loads(l) for l in METADATA_FILE.read_text(encoding="utf-8").splitlines() if l]
+    records = []
+    for doc in docs:
+        text = (PROCESSED_DIR / f"{doc['doc_id']}.txt").read_text(encoding="utf-8")
+        for i, chunk in enumerate(chunk_text(text)):
+            records.append({
+                "chunk_id": f"{doc['doc_id']}::{i:03d}",
+                "doc_id": doc["doc_id"], "title": doc["title"], "source": doc["source"],
+                "date": doc.get("date"), "chunk_index": i,
+                "n_words": len(chunk.split()), "text": chunk,
+            })
+    return records
