@@ -18,6 +18,7 @@ import faiss
 from src.config import DEFAULT_TOP_K, INDEX_DIR
 from src.embeddings import get_embedder
 
+
 class Retriever:
     def __init__(self, index_dir=INDEX_DIR, embedder=None):
         self.index = faiss.read_index(str(index_dir / "faiss.index"))
@@ -52,4 +53,13 @@ class Retriever:
             if len(results) == k:
                 break
         return results
+
+
+def format_hits(query: str, hits: list[dict], preview: int = 300) -> str:
+    lines = [f"\n## Q: {query}\n"]
+    for h in hits:
+        snippet = " ".join(h["text"].split())[:preview]
+        lines.append(f"{h['rank']}. **{h['title']}**  (score {h['score']:.3f}, {h['chunk_id']})\n"
+                     f"   {snippet}…\n")
+    return "\n".join(lines)
 
