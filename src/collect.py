@@ -105,3 +105,9 @@ def load_pdf(path: Path):
     if m := re.match(r"D:(\d{4})(\d{2})(\d{2})", str(raw_date)):
         date = f"{m[1]}-{m[2]}-{m[3]}"
     return "\n\n".join(pages), title, date
+
+
+def load_markdown(path: Path):
+    return strip_markdown(path.read_text(encoding="utf-8", errors="ignore")), None, None
+
+
