@@ -196,6 +196,14 @@ def main():
             for r in records:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
+    print(f"\nSaved {len(records)} documents to {PROCESSED_DIR}")
+    if skipped:
+        print(f"Skipped {len(skipped)}:")
+        for source, reason in skipped:
+            print(f"  ✗ {source}: {reason}")
+    if len(records) < 50:
+        print(f"\n⚠ The assignment needs at least 50 documents — you have {len(records)}.")
+    
 
 if __name__ == "__main__":
     main()
