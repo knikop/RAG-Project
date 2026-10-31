@@ -161,3 +161,33 @@ def main():
     if not jobs:
         print(f"No documents found. Put files in {RAW_DIR} or URLs in {URLS_FILE}.")
         return
+
+    records, seen_hashes, skipped = [], set(), []
+    for source, source_type, load, title_hint in jobs:
+        try:
+            raw_text, title, date = load()
+        except Exception as e:  # keep going if one file is broken
+            skipped.append((source, f"load error: {e}"))
+            continue
+        text = clean_text(raw_text or "")
+        n_words = len(text.split())
+        if n_words < MIN_DOC_WORDS:
+            skipped.append((source, f"only {n_words} words (scanned PDF or empty page?)"))
+            continue
+        content_hash = hashlib.md5(text.encode()).hexdigest()
+        if content_hash in seen_hashes:
+            skipped.append((source, "duplicate content"))
+            continue
+        seen_hashes.add(content_hash)
+
+        # Prefer an explicit title from urls.txt, then file metadata, then first line.
+        title = (title_hint if source_type == "web" and title_hint else None) or title \
+            or title_from_text(text, title_hint or source)
+        doc_id = make_doc_id(source)
+        (PROCESSED_DIR / f"{doc_id}.txt").write_text(text, encoding="utf-8")
+        records.append({
+            "doc_id": doc_id, "title": title, "source": source, "source_type": source_type,
+            "date": date, "n_words": n_words,
+            "collected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+        print(f"  ✓ {doc_id}  ({n_words} words)  {title[:60]}")
