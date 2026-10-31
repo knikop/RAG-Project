@@ -132,3 +132,11 @@ def read_url_list() -> list[tuple[str, str | None]]:
         items.append((url, title or None))
     return items
 
+
+# --------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------
+def make_doc_id(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:50]
+    return f"{slug}-{hashlib.md5(name.encode()).hexdigest()[:6]}"
+
