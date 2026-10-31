@@ -191,3 +191,11 @@ def main():
             "collected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
         print(f"  ✓ {doc_id}  ({n_words} words)  {title[:60]}")
+
+    with METADATA_FILE.open("w", encoding="utf-8") as f:
+            for r in records:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()
