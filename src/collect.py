@@ -111,3 +111,6 @@ def load_markdown(path: Path):
     return strip_markdown(path.read_text(encoding="utf-8", errors="ignore")), None, None
 
 
+def load_txt(path: Path):
+    return path.read_text(encoding="utf-8", errors="ignore"), None, None
+
