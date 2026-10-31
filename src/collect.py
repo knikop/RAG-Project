@@ -87,3 +87,21 @@ def title_from_text(text: str, fallback: str) -> str:
             return line
     return fallback
 
+# --------------------------------------------------------------------------
+# Loaders: each returns (text, title_or_None, date_or_None)
+# --------------------------------------------------------------------------
+def load_pdf(path: Path):
+    reader = PdfReader(str(path))
+    pages = [page.extract_text() or "" for page in reader.pages]
+    pages = remove_repeated_lines(pages)
+    meta = reader.metadata or {}
+    title = (meta.get("/Title") or "").strip() or None
+    # Ignore placeholder titles that many PDF tools write ("untitled", "Microsoft Word - x.docx")
+    if title and re.match(r"(untitled|microsoft (word|powerpoint)|document\d*$|.*\.(docx?|pptx?)$)",
+                          title, re.I):
+        title = None
+    date = None
+    raw_date = meta.get("/CreationDate") or ""
+    if m := re.match(r"D:(\d{4})(\d{2})(\d{2})", str(raw_date)):
+        date = f"{m[1]}-{m[2]}-{m[3]}"
+    return "\n\n".join(pages), title, date
