@@ -23,3 +23,7 @@ from bs4 import BeautifulSoup
 from pypdf import PdfReader
 
 from src.config import METADATA_FILE, MIN_DOC_WORDS, PROCESSED_DIR, RAW_DIR, URLS_FILE
+
+SUPPORTED = {".pdf", ".md", ".markdown", ".txt", ".html", ".htm"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (student RAG project; educational use)"}
+
