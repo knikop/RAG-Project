@@ -114,3 +114,21 @@ def load_markdown(path: Path):
 def load_txt(path: Path):
     return path.read_text(encoding="utf-8", errors="ignore"), None, None
 
+
+LOADERS = {".pdf": load_pdf, ".md": load_markdown, ".markdown": load_markdown,
+           ".txt": load_txt, ".html": load_html, ".htm": load_html}
+
+
+def read_url_list() -> list[tuple[str, str | None]]:
+    """data/urls.txt: one URL per line, optionally 'URL | Title'. '#' = comment."""
+    if not URLS_FILE.exists():
+        return []
+    items = []
+    for line in URLS_FILE.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        url, _, title = (p.strip() for p in line.partition("|"))
+        items.append((url, title or None))
+    return items
+
