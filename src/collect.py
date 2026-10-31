@@ -140,3 +140,20 @@ def make_doc_id(name: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:50]
     return f"{slug}-{hashlib.md5(name.encode()).hexdigest()[:6]}"
 
+
+def main():
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    for old in PROCESSED_DIR.glob("*.txt"):   # rebuild from scratch each run
+        old.unlink()
+
+    jobs = []  # (source_label, source_type, callable returning (text, title, date), title_hint)
+    for path in sorted(RAW_DIR.rglob("*")):
+        if path.is_file() and path.suffix.lower() in SUPPORTED:
+            jobs.append((str(path.relative_to(RAW_DIR)), path.suffix.lower().lstrip("."),
+                         lambda p=path: LOADERS[p.suffix.lower()](p), path.stem))
+    for url, title_hint in read_url_list():
+        def fetch(u=url):
+            r = requests.get(u, headers=HEADERS, timeout=30)
+            r.raise_for_status()
+            return extract_html(r.text, url=u)
+        jobs.append((url, "web", fetch, title_hint))
