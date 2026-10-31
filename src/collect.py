@@ -157,3 +157,7 @@ def main():
             r.raise_for_status()
             return extract_html(r.text, url=u)
         jobs.append((url, "web", fetch, title_hint))
+
+    if not jobs:
+        print(f"No documents found. Put files in {RAW_DIR} or URLs in {URLS_FILE}.")
+        return
