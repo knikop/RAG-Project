@@ -27,3 +27,63 @@ from src.config import METADATA_FILE, MIN_DOC_WORDS, PROCESSED_DIR, RAW_DIR, URL
 SUPPORTED = {".pdf", ".md", ".markdown", ".txt", ".html", ".htm"}
 HEADERS = {"User-Agent": "Mozilla/5.0 (student RAG project; educational use)"}
 
+
+# --------------------------------------------------------------------------
+# Cleaning helpers
+# --------------------------------------------------------------------------
+def clean_text(text: str) -> str:
+    """Normalize whitespace and remove common extraction junk."""
+    text = unicodedata.normalize("NFKC", text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("­", "")
+    text = re.sub(r"(\w)-\n(\w)", r"\1\2", text)          # re-join words hyphenated across lines
+    lines = []
+    for line in text.split("\n"):
+        line = re.sub(r"[ \t]+", " ", line).strip()
+        if re.fullmatch(r"(page\s*)?\d+(\s*(of|/)\s*\d+)?", line, re.I):
+            continue                                       # bare page numbers
+        lines.append(line)
+    text = "\n".join(lines)
+    # Join lines broken mid-sentence (typical for PDFs): a line not ending in
+    # punctuation followed by a line starting lowercase.
+    text = re.sub(r"(?<=[^\n.!?:;])\n(?=[a-z(])", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)                 # max one blank line
+    return text.strip()
+
+
+def strip_markdown(md: str) -> str:
+    """Keep headings and text, drop images, link URLs, HTML tags and front matter."""
+    md = re.sub(r"\A---\n.*?\n---\n", "", md, flags=re.S)  # YAML front matter
+    md = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md)           # images
+    md = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", md)       # [text](url) -> text
+    md = re.sub(r"<[^>]+>", "", md)                        # inline HTML
+    md = re.sub(r"^\s*[-*_]{3,}\s*$", "", md, flags=re.M)  # horizontal rules
+    md = re.sub(r"(\*\*|__)(.+?)\1", r"\2", md)            # bold
+    return md
+
+
+def remove_repeated_lines(pages: list[str], threshold: float = 0.5, edge: int = 3) -> list[str]:
+    """Drop running headers/footers: lines within the first/last `edge` lines of a
+    page that recur (ignoring digits, e.g. page numbers) on > `threshold` of pages."""
+    if len(pages) < 3:
+        return pages
+    norm = lambda s: re.sub(r"\d+", "#", s.strip().lower())
+    split = [[l for l in p.split("\n") if l.strip()] for p in pages]
+    counts = Counter()
+    for lines in split:
+        counts.update({norm(l) for l in lines[:edge] + lines[-edge:]})
+    repeated = {l for l, c in counts.items() if c / len(pages) > threshold}
+    cleaned = []
+    for lines in split:
+        keep = [l for i, l in enumerate(lines)
+                if not ((i < edge or i >= len(lines) - edge) and norm(l) in repeated)]
+        cleaned.append("\n".join(keep))
+    return cleaned
+
+
+def title_from_text(text: str, fallback: str) -> str:
+    for line in text.split("\n"):
+        line = line.lstrip("# ").strip()
+        if 3 <= len(line) <= 120:
+            return line
+    return fallback
+
