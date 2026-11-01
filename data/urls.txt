@@ -1,51 +1,27 @@
 # One web page per line. Optionally add " | Title" to set the title.
 # Lines starting with # are ignored. Example:
 # https://en.wikipedia.org/wiki/Retrieval-augmented_generation | Retrieval-augmented generation (Wikipedia)
-https://cloud.google.com/use-cases/retrieval-augmented-generation
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-quickstart
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/rag-api
-https://docs.cloud.google.com/generative-ai-app-builder/docs/builder-apis
-https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api
-https://docs.cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings
-https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine
 
-https://langfuse.com/docs
-https://docs.langfuse.com
-https://langfuse.com/docs/observability/get-started
-https://langfuse.com/guides
-https://langfuse.com/docs/observability
-https://langfuse.com/docs/evaluation
-https://langfuse.com/docs/prompt-management
-https://langfuse.com/docs/api-and-data-platform
-
-https://docs.trychroma.com/docs/overview/introduction
-https://docs.trychroma.com/docs/overview/getting-started
-https://docs.trychroma.com/reference
-https://docs.trychroma.com/reference/python/collection
-https://www.trychroma.com/llms.txt
-https://github.com/chroma-core/chroma
-
-https://cloud.google.com/use-cases/retrieval-augmented-generation
-https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search
-https://docs.cloud.google.com/architecture/rag-genai-gemini-enterprise-vertexai
-
-
-https://cloud.google.com/use-cases/retrieval-augmented-generation
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-quickstart
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/rag-api
-https://docs.cloud.google.com/generative-ai-app-builder/docs/builder-apis
-https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api
-https://docs.cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings
-https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine
-https://langfuse.com/docs
-https://docs.langfuse.com
-https://langfuse.com/docs/observability/get-started
-https://langfuse.com/guides
-https://docs.trychroma.com/docs/overview/introduction
-https://docs.trychroma.com/docs/overview/getting-started
-https://docs.trychroma.com/reference
-https://docs.trychroma.com/reference/python/collection
-https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search
-https://docs.cloud.google.com/architecture/rag-genai-gemini-enterprise-vertexai
+https://cloud.google.com/use-cases/retrieval-augmented-generation | What is Retrieval-Augmented Generation (RAG)?
+https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview | RAG Engine on Gemini Enterprise Agent Platform overview
+https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-quickstart | RAG quickstart | Gemini Enterprise Agent Platform
+https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/rag-api | RAG Engine API | Gemini Enterprise Agent Platform
+https://docs.cloud.google.com/generative-ai-app-builder/docs/builder-apis | Vertex AI APIs for building search and RAG experiences
+https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api | Text embeddings API | Gemini Enterprise Agent Platform
+https://docs.cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings | Get text embeddings | Gemini Enterprise Agent Platform
+https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine | Vertex AI RAG Engine: Build & deploy RAG implementations
+https://langfuse.com/docs | Open Source AI Engineering Platform - Langfuse
+https://docs.langfuse.com | Open Source AI Engineering Platform - Langfuse
+https://langfuse.com/docs/observability/get-started | Get Started with LLM Tracing - Langfuse
+https://langfuse.com/guides | Guides - Langfuse
+https://langfuse.com/docs/observability | LLM Observability & Application Tracing (Open Source) - Langfuse
+https://langfuse.com/docs/evaluation | Evaluation of LLM Applications - Langfuse
+https://langfuse.com/docs/prompt-management | Open Source Prompt Management - Langfuse
+https://langfuse.com/docs/api-and-data-platform | Open Source LLM API & Data Platform - Langfuse
+https://docs.trychroma.com/docs/overview/introduction | Introduction - Chroma Docs
+https://docs.trychroma.com/docs/overview/getting-started | Getting Started - Chroma Docs
+https://docs.trychroma.com/reference/python/collection | Collection - Chroma Docs
+https://www.trychroma.com/llms.txt | Chroma
+https://github.com/chroma-core/chroma | GitHub - chroma-core/chroma: Search infrastructure for AI
+https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search | RAG infrastructure for generative AI using Agent Platform
+https://docs.cloud.google.com/architecture/rag-genai-gemini-enterprise-vertexai | RAG infrastructure for generative AI using Gemini Enterprise
