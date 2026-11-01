@@ -120,7 +120,7 @@ class RAGPipeline:
         )
         return hits
 
-# ---- generation ----------------------------------------------------
+    # ---- generation ----------------------------------------------------
     @observe(name="gemini-generation", as_type="generation", capture_input=False,
              capture_output=False)
     def generate(self, question: str, hits: list[dict]) -> dict:
@@ -166,3 +166,46 @@ class RAGPipeline:
             metadata={"finish_reason": finish, "n_context_chunks": len(hits)},
         )
         return {"answer": answer, "usage": usage, "finish_reason": finish}
+
+    # ---- full pipeline -------------------------------------------------
+    @observe(name="rag-query", capture_input=False, capture_output=False)
+    def answer(self, question: str, top_k: int = DEFAULT_TOP_K,
+               session_id: str | None = None, user_id: str | None = None,
+               tags: list[str] | None = None, trace_name: str | None = "rag-query") -> dict:
+        # trace_name=None keeps the parent's trace name (used inside Langfuse experiments)
+        t0 = time.perf_counter()
+        with propagate_attributes(trace_name=trace_name, session_id=session_id,
+                                  user_id=user_id, tags=tags or ["rag"],
+                                  metadata={"model": self.model, "top_k": str(top_k)}):
+            hits = self.retrieve(question, top_k)
+            t1 = time.perf_counter()
+            gen = self.generate(question, hits)
+            t2 = time.perf_counter()
+
+        cited = cited_numbers(gen["answer"], len(hits))
+        sources = [{
+            "ref": i, "cited": i in cited, "score": h["score"],
+            "doc_id": h["doc_id"], "title": h["title"], "source": h["source"],
+            "chunk_id": h["chunk_id"], "snippet": " ".join(h["text"].split())[:300],
+        } for i, h in enumerate(hits, 1)]
+        result = {
+            "question": question,
+            "answer": gen["answer"],
+            "sources": sources,
+            "model": self.model,
+            "top_k": top_k,
+            "usage": gen["usage"],
+            "latency_ms": {"retrieval": round((t1 - t0) * 1000, 1),
+                           "generation": round((t2 - t1) * 1000, 1),
+                           "total": round((t2 - t0) * 1000, 1)},
+            "trace_id": current_trace_id(),
+            # full chunk texts: used by evaluation (LLM judge), not returned by the API
+            "_contexts": [h["text"] for h in hits],
+        }
+        # Root span input/output = what you see at the top of the trace in Langfuse
+        update_span(input={"question": question, "top_k": top_k},
+                    output={"answer": result["answer"],
+                            "sources": [s["title"] for s in sources if s["cited"]]},
+                    metadata={"latency_ms": result["latency_ms"]})
+        return result
+
