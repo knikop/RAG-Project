@@ -11,7 +11,6 @@ https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-
 https://docs.cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings | Get text embeddings | Gemini Enterprise Agent Platform
 https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine | Vertex AI RAG Engine: Build & deploy RAG implementations
 https://langfuse.com/docs | Open Source AI Engineering Platform - Langfuse
-https://docs.langfuse.com | Open Source AI Engineering Platform - Langfuse
 https://langfuse.com/docs/observability/get-started | Get Started with LLM Tracing - Langfuse
 https://langfuse.com/guides | Guides - Langfuse
 https://langfuse.com/docs/observability | LLM Observability & Application Tracing (Open Source) - Langfuse
