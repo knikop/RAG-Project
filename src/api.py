@@ -60,6 +60,17 @@ class QueryRequest(BaseModel):
     user_id: str | None = None
 
 
+class Source(BaseModel):
+    ref: int
+    cited: bool
+    score: float
+    doc_id: str
+    title: str
+    source: str
+    chunk_id: str
+    snippet: str
+
+
 
 # ---------------------------------------------------------------------------
 # Endpoints
