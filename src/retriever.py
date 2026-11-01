@@ -21,6 +21,8 @@ from src.embeddings import get_embedder
 
 class Retriever:
     def __init__(self, index_dir=INDEX_DIR, embedder=None):
+        if not (index_dir / "faiss.index").exists():
+            raise FileNotFoundError(f"No index in {index_dir}. Run `python -m src.ingest` first.")
         self.index = faiss.read_index(str(index_dir / "faiss.index"))
         self.chunks = [json.loads(l) for l in
                        (index_dir / "chunks.jsonl").read_text(encoding="utf-8").splitlines() if l]
@@ -38,7 +40,13 @@ class Retriever:
         unique_docs=True keeps only the best chunk per document, so the k results
         come from k different documents (useful for document-level hit rate).
         """
-        q = self.embedder.embed_query(query).reshape(1, -1)
+        return self.search_by_vector(self.embedder.embed_query(query), k, unique_docs)
+
+    def search_by_vector(self, q_vec, k: int = DEFAULT_TOP_K,
+                         unique_docs: bool = False) -> list[dict]:
+        """Same as search() but with an already-embedded query (lets the RAG
+        pipeline time and trace the embedding and the FAISS lookup separately)."""
+        q = q_vec.reshape(1, -1).astype("float32")
         fetch = min(self.index.ntotal, k * 5 if unique_docs else k)
         scores, ids = self.index.search(q, fetch)
         results, seen = [], set()
