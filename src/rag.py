@@ -213,3 +213,15 @@ class RAGPipeline:
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+def print_result(r: dict):
+    print(f"\n{r['answer']}\n")
+    print("Sources:")
+    for s in r["sources"]:
+        mark = "✓" if s["cited"] else " "
+        print(f"  {mark} [{s['ref']}] {s['title']}  (score {s['score']:.3f}, {s['chunk_id']})")
+    lat = r["latency_ms"]
+    print(f"\n{lat['total']:.0f} ms total (retrieval {lat['retrieval']:.0f}, generation "
+          f"{lat['generation']:.0f}) · {r['usage']['total']} tokens · {r['model']}")
+    if url := trace_url(r["trace_id"]):
+        print(f"Trace: {url}")
+
