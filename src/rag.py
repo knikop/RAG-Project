@@ -225,3 +225,22 @@ def print_result(r: dict):
     if url := trace_url(r["trace_id"]):
         print(f"Trace: {url}")
 
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("question", nargs="?")
+    ap.add_argument("-k", type=int, default=DEFAULT_TOP_K)
+    args = ap.parse_args()
+    rag = RAGPipeline()
+    try:
+        if args.question:
+            print_result(rag.answer(args.question, args.k, tags=["cli"]))
+        else:
+            while (q := input("\nQuestion (empty to quit): ").strip()):
+                print_result(rag.answer(q, args.k, tags=["cli"]))
+    finally:
+        flush()  # send buffered traces before the script exits
+
+
+if __name__ == "__main__":
+    main()
