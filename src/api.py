@@ -95,3 +95,16 @@ class FeedbackRequest(BaseModel):
 def root():
     return RedirectResponse("/docs")
 
+
+@app.get("/health")
+def health(request: Request):
+    rag = request.app.state.rag
+    return {
+        "status": "ok",
+        "index": {"chunks": rag.retriever.index.ntotal,
+                  "documents": rag.retriever.info.get("n_docs"),
+                  "embedder": rag.retriever.info.get("embedder"),
+                  "built_at": rag.retriever.info.get("built_at")},
+        "model": rag.model,
+        "langfuse_tracing": LANGFUSE_ENABLED,
+    }
