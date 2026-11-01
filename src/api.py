@@ -21,3 +21,18 @@ from src.config import DEFAULT_TOP_K, PORT
 from src.tracing import ENABLED as LANGFUSE_ENABLED
 from src.tracing import flush, score
 
+# ---------------------------------------------------------------------------
+# Startup / shutdown: load the index + clients ONCE, not on every request
+# ---------------------------------------------------------------------------
+
+
+
+
+# ---------------------------------------------------------------------------
+# Request / response schemas (these also generate the /docs page)
+# ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# Endpoints
+# ---------------------------------------------------------------------------
