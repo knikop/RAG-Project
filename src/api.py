@@ -21,6 +21,7 @@ from src.config import DEFAULT_TOP_K, PORT
 from src.tracing import ENABLED as LANGFUSE_ENABLED
 from src.tracing import flush, score
 
+
 # ---------------------------------------------------------------------------
 # Startup / shutdown: load the index + clients ONCE, not on every request
 # ---------------------------------------------------------------------------
@@ -38,6 +39,7 @@ async def lifespan(app: FastAPI):
     yield
     flush()  # send any buffered Langfuse traces before the container stops
 
+
 app = FastAPI(
     title="RAG API",
     description="Retrieval-Augmented Generation over our document collection "
@@ -47,11 +49,16 @@ app = FastAPI(
 )
 
 
-
-
 # ---------------------------------------------------------------------------
 # Request / response schemas (these also generate the /docs page)
 # ---------------------------------------------------------------------------
+class QueryRequest(BaseModel):
+    question: str = Field(..., min_length=3, max_length=2000,
+                          examples=["What is retrieval-augmented generation?"])
+    top_k: int = Field(DEFAULT_TOP_K, ge=1, le=20, description="number of chunks to retrieve")
+    session_id: str | None = Field(None, description="optional: groups queries in Langfuse")
+    user_id: str | None = None
+
 
 
 # ---------------------------------------------------------------------------
