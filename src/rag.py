@@ -78,3 +78,44 @@ def cited_numbers(answer: str, n_sources: int) -> set[int]:
         nums.update(int(n) for n in re.split(r"\s*,\s*", group))
     return {n for n in nums if 1 <= n <= n_sources}
 
+
+# ---------------------------------------------------------------------------
+# Pipeline
+# ---------------------------------------------------------------------------
+class RAGPipeline:
+    def __init__(self, retriever: Retriever | None = None, client=None,
+                 model: str = GEMINI_MODEL):
+        self.retriever = retriever or Retriever()
+        if client is None:
+            from google import genai
+            client = genai.Client()  # reads GEMINI_API_KEY
+        self.client = client
+        self.model = model
+
+    # ---- retrieval -----------------------------------------------------
+    def _embed_query(self, question: str):
+        with observation("query-embedding", as_type="embedding", input=question,
+                         model=self.retriever.info["embedder"]) as obs:
+            vec = self.retriever.embedder.embed_query(question)
+            obs.update(output={"dim": int(vec.shape[0])})
+        return vec
+
+    @observe(name="vector-search", capture_input=False, capture_output=False)
+    def _vector_search(self, q_vec, k: int) -> list[dict]:
+        hits = self.retriever.search_by_vector(q_vec, k)
+        update_span(input={"top_k": k, "index_size": self.retriever.index.ntotal},
+                    output=[{"chunk_id": h["chunk_id"], "score": h["score"]} for h in hits])
+        return hits
+
+    @observe(name="retrieval", as_type="retriever", capture_input=False, capture_output=False)
+    def retrieve(self, question: str, k: int) -> list[dict]:
+        hits = self._vector_search(self._embed_query(question), k)
+        update_span(
+            input={"query": question, "top_k": k},
+            output=[{"rank": h["rank"], "score": h["score"], "doc_id": h["doc_id"],
+                     "title": h["title"], "chunk_id": h["chunk_id"],
+                     "text": h["text"][:500]} for h in hits],
+            metadata={"embedder": self.retriever.info["embedder"],
+                      "top_score": hits[0]["score"] if hits else None},
+        )
+        return hits
