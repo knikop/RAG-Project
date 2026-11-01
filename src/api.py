@@ -82,6 +82,11 @@ class QueryResponse(BaseModel):
     trace_id: str | None
 
 
+class FeedbackRequest(BaseModel):
+    trace_id: str
+    helpful: bool
+    comment: str | None = Field(None, max_length=1000)
+
 
 # ---------------------------------------------------------------------------
 # Endpoints
