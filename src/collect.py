@@ -87,6 +87,7 @@ def title_from_text(text: str, fallback: str) -> str:
             return line
     return fallback
 
+
 # --------------------------------------------------------------------------
 # Loaders: each returns (text, title_or_None, date_or_None)
 # --------------------------------------------------------------------------
@@ -113,6 +114,25 @@ def load_markdown(path: Path):
 
 def load_txt(path: Path):
     return path.read_text(encoding="utf-8", errors="ignore"), None, None
+
+
+def extract_html(html: str, url: str | None = None):
+    """Main-content extraction with trafilatura; BeautifulSoup as a fallback."""
+    text = trafilatura.extract(html, url=url, include_comments=False, include_tables=True)
+    meta = trafilatura.extract_metadata(html)
+    title = meta.title if meta and meta.title else None
+    date = meta.date if meta and meta.date else None
+    if not text:  # fallback: strip obvious boilerplate tags and take the rest
+        soup = BeautifulSoup(html, "html.parser")
+        for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form"]):
+            tag.decompose()
+        text = soup.get_text("\n")
+        title = title or (soup.title.string.strip() if soup.title and soup.title.string else None)
+    return text, title, date
+
+
+def load_html(path: Path):
+    return extract_html(path.read_text(encoding="utf-8", errors="ignore"))
 
 
 LOADERS = {".pdf": load_pdf, ".md": load_markdown, ".markdown": load_markdown,
@@ -193,8 +213,8 @@ def main():
         print(f"  ✓ {doc_id}  ({n_words} words)  {title[:60]}")
 
     with METADATA_FILE.open("w", encoding="utf-8") as f:
-            for r in records:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        for r in records:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
     print(f"\nSaved {len(records)} documents to {PROCESSED_DIR}")
     if skipped:
@@ -203,7 +223,7 @@ def main():
             print(f"  ✗ {source}: {reason}")
     if len(records) < 50:
         print(f"\n⚠ The assignment needs at least 50 documents — you have {len(records)}.")
-    
+
 
 if __name__ == "__main__":
     main()
