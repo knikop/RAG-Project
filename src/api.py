@@ -108,3 +108,21 @@ def health(request: Request):
         "model": rag.model,
         "langfuse_tracing": LANGFUSE_ENABLED,
     }
+
+
+# A plain `def` (not async) endpoint: FastAPI runs it in a thread pool, so slow
+# Gemini calls don't block other requests.
+@app.post("/query", response_model=QueryResponse)
+def query(body: QueryRequest, request: Request):
+    try:
+        result = request.app.state.rag.answer(
+            body.question, top_k=body.top_k, session_id=body.session_id,
+            user_id=body.user_id, tags=["api"])
+    except Exception as e:
+        msg = str(e)
+        status = 429 if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) else 502
+        raise HTTPException(status_code=status, detail=f"Generation failed: {msg[:300]}")
+    result.pop("_contexts", None)
+    return result
+
+
