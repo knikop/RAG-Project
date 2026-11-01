@@ -38,6 +38,13 @@ async def lifespan(app: FastAPI):
     yield
     flush()  # send any buffered Langfuse traces before the container stops
 
+app = FastAPI(
+    title="RAG API",
+    description="Retrieval-Augmented Generation over our document collection "
+                "(FAISS + Gemini, traced with Langfuse).",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 
 
