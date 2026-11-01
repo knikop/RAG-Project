@@ -126,3 +126,10 @@ def query(body: QueryRequest, request: Request):
     return result
 
 
+@app.post("/feedback")
+def feedback(body: FeedbackRequest):
+    if not LANGFUSE_ENABLED:
+        raise HTTPException(status_code=503, detail="Langfuse is not configured")
+    score(body.trace_id, name="user_feedback", value=1 if body.helpful else 0,
+          comment=body.comment, data_type="BOOLEAN")
+    return {"status": "recorded"}
