@@ -119,3 +119,50 @@ class RAGPipeline:
                       "top_score": hits[0]["score"] if hits else None},
         )
         return hits
+
+# ---- generation ----------------------------------------------------
+    @observe(name="gemini-generation", as_type="generation", capture_input=False,
+             capture_output=False)
+    def generate(self, question: str, hits: list[dict]) -> dict:
+        from google.genai import types
+        user_message = build_user_message(question, hits)
+        params = {"temperature": TEMPERATURE, "max_output_tokens": MAX_OUTPUT_TOKENS}
+        config = types.GenerateContentConfig(system_instruction=SYSTEM_INSTRUCTIONS, **params)
+
+        response = None
+        for attempt in range(5):  # retry rate limits / temporary server errors
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model, contents=user_message, config=config)
+                break
+            except Exception as e:
+                if attempt == 4 or not any(c in str(e) for c in
+                                           ("429", "500", "503", "RESOURCE_EXHAUSTED")):
+                    raise
+                time.sleep(2 ** attempt * 3)
+
+        answer = (getattr(response, "text", None) or "").strip()
+        finish = None
+        if getattr(response, "candidates", None):
+            finish = str(getattr(response.candidates[0], "finish_reason", "") or "")
+        if not answer:  # blocked or empty
+            answer = NO_ANSWER
+
+        u = getattr(response, "usage_metadata", None)
+        usage = {
+            "input": getattr(u, "prompt_token_count", None) or 0,
+            "output": getattr(u, "candidates_token_count", None) or 0,
+            "reasoning": getattr(u, "thoughts_token_count", None) or 0,
+        }
+        usage["total"] = getattr(u, "total_token_count", None) or sum(usage.values())
+
+        update_generation(
+            model=self.model,
+            model_parameters=params,
+            input=[{"role": "system", "content": SYSTEM_INSTRUCTIONS},
+                   {"role": "user", "content": user_message}],
+            output=answer,
+            usage_details={k: v for k, v in usage.items() if v},
+            metadata={"finish_reason": finish, "n_context_chunks": len(hits)},
+        )
+        return {"answer": answer, "usage": usage, "finish_reason": finish}
