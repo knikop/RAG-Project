@@ -51,3 +51,30 @@ Rules:
 
 NO_ANSWER = "I don't know based on the available documents."
 
+
+# ---------------------------------------------------------------------------
+# 2 + 3. Retrieved context and user query
+# ---------------------------------------------------------------------------
+def build_context(hits: list[dict]) -> str:
+    blocks = []
+    for i, h in enumerate(hits, 1):
+        header = f"[{i}] Title: {h['title']} | Source: {h['source']}"
+        blocks.append(f"{header}\n{h['text'].strip()}")
+    return "\n\n---\n\n".join(blocks)
+
+
+def build_user_message(question: str, hits: list[dict]) -> str:
+    return ("=== RETRIEVED CONTEXT ===\n"
+            f"{build_context(hits) if hits else '(no relevant passages found)'}\n"
+            "=== END OF CONTEXT ===\n\n"
+            "=== USER QUERY ===\n"
+            f"{question.strip()}")
+
+
+def cited_numbers(answer: str, n_sources: int) -> set[int]:
+    """Which [n] markers the model actually used (handles [1], [1][3] and [1, 3])."""
+    nums = set()
+    for group in re.findall(r"\[(\d+(?:\s*,\s*\d+)*)\]", answer):
+        nums.update(int(n) for n in re.split(r"\s*,\s*", group))
+    return {n for n in nums if 1 <= n <= n_sources}
+
