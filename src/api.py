@@ -71,6 +71,17 @@ class Source(BaseModel):
     snippet: str
 
 
+class QueryResponse(BaseModel):
+    question: str
+    answer: str
+    sources: list[Source]
+    model: str
+    top_k: int
+    usage: dict
+    latency_ms: dict
+    trace_id: str | None
+
+
 
 # ---------------------------------------------------------------------------
 # Endpoints
