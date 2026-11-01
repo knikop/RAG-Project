@@ -24,6 +24,20 @@ from src.tracing import flush, score
 # ---------------------------------------------------------------------------
 # Startup / shutdown: load the index + clients ONCE, not on every request
 # ---------------------------------------------------------------------------
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    from src.rag import RAGPipeline
+    t0 = time.perf_counter()
+    try:
+        app.state.rag = RAGPipeline()
+    except FileNotFoundError as e:
+        raise RuntimeError("Index not found. Build it first with `python -m src.ingest`.") from e
+    app.state.load_seconds = round(time.perf_counter() - t0, 2)
+    print(f"RAG pipeline ready in {app.state.load_seconds}s "
+          f"({app.state.rag.retriever.index.ntotal} chunks)")
+    yield
+    flush()  # send any buffered Langfuse traces before the container stops
+
 
 
 
