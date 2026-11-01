@@ -133,3 +133,7 @@ def feedback(body: FeedbackRequest):
     score(body.trace_id, name="user_feedback", value=1 if body.helpful else 0,
           comment=body.comment, data_type="BOOLEAN")
     return {"status": "recorded"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("src.api:app", host="0.0.0.0", port=PORT)
