@@ -1,22 +1,15 @@
-# Phase 1 — collection & cleaning
+# Everything for local development. Python 3.12 recommended
+# (Langfuse SDK v5 needs 3.11+; on 3.10, pip installs v4, which also works).
+
+# API / RAG / Langfuse / GCS runtime (also what the Docker image installs)
+-r requirements-api.txt
+
+# Phase 1 — collection & cleaning (only needed on your laptop)
 pypdf>=5.0
 trafilatura>=2.0
 beautifulsoup4>=4.12
 requests>=2.31
 
-# Phase 2 — embeddings & vector search
-google-genai>=1.0
-faiss-cpu>=1.8
-numpy>=1.26
-python-dotenv>=1.0
-
-# Optional: if you want to use free local embeddings instead of Gemini (EMBED_BACKEND=local).
+# Optional: free local embeddings instead of Gemini (EMBED_BACKEND=local).
 # Large install (~1-2 GB with PyTorch), so it's left out by default.
 # sentence-transformers>=3.0
-
-# Phase 4 — API
-fastapi>=0.110
-uvicorn[standard]>=0.29
-
-# Phase 5 — observability & evaluation
-langfuse>=3.0

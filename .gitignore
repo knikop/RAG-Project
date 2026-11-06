@@ -5,3 +5,4 @@ __pycache__/
 venv/
 # Rebuildable outputs — regenerate with src.collect and src.ingest
 index/
+index_*/

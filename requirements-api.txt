@@ -1,0 +1,10 @@
+# Runtime dependencies for the deployed API (what the Docker image installs).
+# Phase 1 collection tools are not needed in the container; see requirements.txt.
+google-genai>=1.0
+faiss-cpu>=1.8
+numpy>=1.26
+python-dotenv>=1.0
+langfuse>=4.0,<6
+fastapi>=0.110
+uvicorn[standard]>=0.29
+google-cloud-storage>=2.16

@@ -1,0 +1,18 @@
+# Files NOT uploaded by `gcloud builds submit` (Cloud Build only needs the code).
+# Without this file gcloud falls back to .gitignore, which would upload data/.
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.pyc
+data/
+index/
+index_*/
+eval/
+*.zip
+.idea/
+.vscode/
