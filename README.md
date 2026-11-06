@@ -87,3 +87,34 @@ curl -X POST http://localhost:8080/query -H "Content-Type: application/json" \
 
 The index and clients load once at startup. Validation errors return 422, Gemini
 rate limits return 429, and other generation errors return 502.
+
+
+
+
+### Cleaning up (after grading)
+
+```powershell
+gcloud run services delete rag-api --region northamerica-northeast1
+gcloud artifacts repositories delete rag-repo --location northamerica-northeast1
+gcloud storage rm --recursive gs://YOUR-PROJECT-ID-rag-docs
+```
+
+Or delete the whole project from Console → IAM & Admin → Settings.
+
+## Design choices
+
+| Setting | Value | Why |
+|---|---|---|
+| Chunking | paragraph-aware, ~450 words (~600 tokens), 60-word overlap | keeps paragraphs intact; the overlap catches ideas split across chunks |
+| Embeddings | `gemini-embedding-2`, 768 dims | same ecosystem as the generator; 768 is one of Google's recommended sizes |
+| Vector store | FAISS `IndexFlatIP` on L2-normalized vectors | exact cosine similarity; a single file that ships easily in a Docker image |
+| Generator | `gemini-3.5-flash-lite`, temperature 0.2 | fast and cheap; low temperature keeps answers close to the context |
+| Judge | `gemini-3.8-flash`, temperature 0, JSON schema output | a stronger model grades the answers; structured output is easy to parse |
+| Hosting | Cloud Run, scale-to-zero, Montreal region | public HTTPS with no servers to manage; idle time costs nothing; close to us |
+| Index delivery | downloaded from Cloud Storage at container start | an index update needs no image rebuild; documents and index live together in the bucket |
+| Secrets | Secret Manager, mounted as env vars, dedicated service account | keys never touch the image or the repo; the service gets read-only access to only what it needs |
+
+Changing the embedding model or dimension requires re-running `src.ingest`; the
+retriever refuses to load an index built with a different model. Model names
+change over time. If a model is retired, update `GEMINI_MODEL` or `JUDGE_MODEL` in
+`.env` (current list: https://ai.google.dev/gemini-api/docs/models).
