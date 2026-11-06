@@ -157,7 +157,49 @@ CHUNK_SIZE_WORDS=300 CHUNK_OVERLAP_WORDS=40 INDEX_DIR=index_300 python -m src.in
 INDEX_DIR=index_300 python -m src.evaluate full --k 5
 ```
 
+## Phase 6 — Deployment on Google Cloud
 
+### Architecture
+
+```
+                        ┌──────────── Google Cloud (northamerica-northeast1) ────────────┐
+ user / grader          │                                                                │
+  curl, browser ──HTTPS──▶  Cloud Run: rag-api  (FastAPI container)                      │
+                        │     │  at startup: download index ◀── Cloud Storage bucket     │
+                        │     │                                  documents/raw/         │
+                        │     │                                  documents/processed/   │
+                        │     │                                  index/                 │
+                        │     │  image pulled from ◀──────────── Artifact Registry       │
+                        │     │  API keys from     ◀──────────── Secret Manager          │
+                        └─────┼──────────────────────────────────────────────────────────┘
+                              ├──▶ Gemini API     (query embedding + answer generation)
+                              └──▶ Langfuse Cloud (traces, scores, evaluations)
+```
+
+- The **image contains only code.** Documents and the FAISS index live in Cloud
+  Storage, and each new container downloads the index when it starts.
+- Keys come from **Secret Manager**. They are never written into the image or the repo.
+- On Cloud Run the API **flushes Langfuse traces before each response.** Cloud Run
+  pauses the CPU between requests, so traces left in the buffer would arrive late
+  or not at all.
+
+### Prerequisites (once per person)
+
+1. Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install), then run:
+   ```powershell
+   gcloud auth login
+   ```
+2. Create a GCP project (or use your course one) and **link billing** to it, in
+   Console → Billing. Set a budget alert while you're there, e.g. $10. This project
+   should cost a few dollars at most, since Cloud Run scales to zero when idle.
+3. Have `.env` filled in, and the index built (`python -m src.ingest`) with **Gemini
+   embeddings**. The container doesn't include the local embedding model.
+
+**Windows note:** PowerShell blocks downloaded scripts by default. Run the scripts
+through `powershell -ExecutionPolicy Bypass -File ...` as shown below, or run
+`Set-ExecutionPolicy -Scope Process Bypass` once in each new terminal.
+
+### Step 1: one-time setup
 
 ### Cleaning up (after grading)
 
