@@ -3,6 +3,7 @@
 ## LEA.EU — Artificial Intelligence &amp; Data Science · Fall 2026 
 ### RAG Project Assignment — RAG AI Engineering Platform 
 
+Without Langfuse keys everything still runs; tracing is simply switched off.
 
 ## Project layout
 
@@ -24,6 +25,11 @@ src/tracing.py         Phase 3/5: Langfuse helpers (no-op without keys)
 src/api.py             Phase 4: FastAPI app (/health, /query, /feedback)
 src/make_test_set.py   Phase 5: draft test questions from your chunks
 src/evaluate.py        Phase 5: retrieval metrics, LLM judge, Langfuse experiments
+src/gcs_sync.py        Phase 6: download the index from Cloud Storage at startup
+Dockerfile             Phase 6: container image for Cloud Run
+requirements-api.txt   Phase 6: runtime-only dependencies (installed in the image)
+deploy/setup_gcp.ps1   Phase 6: one-time GCP setup (Windows PowerShell) — .sh for Mac/Linux
+deploy/deploy.ps1      Phase 6: upload → build → deploy → smoke test — .sh for Mac/Linux
 ```
 
 ## Phase 1 — Collect and clean documents
@@ -88,6 +94,68 @@ curl -X POST http://localhost:8080/query -H "Content-Type: application/json" \
 The index and clients load once at startup. Validation errors return 422, Gemini
 rate limits return 429, and other generation errors return 502.
 
+## Phase 5 — Langfuse observability and evaluation
+
+### Tracing
+
+With the Langfuse keys set, every query (from the CLI, the API or an evaluation)
+creates one trace:
+
+```
+rag-query                 question in → answer + cited sources out, latency breakdown
+├── retrieval             (retriever) top-k chunks, similarity scores, doc ids
+│   ├── query-embedding   (embedding) embedding model call
+│   └── vector-search     FAISS lookup
+└── gemini-generation     (generation) full prompt, answer, model, token usage
+```
+
+API calls are tagged `api` and CLI calls `cli`; `session_id` and `user_id` are passed
+through when provided. Latency is recorded per span automatically.
+
+### Test set
+
+1. Draft questions from your own chunks (you need the index built first):
+   ```bash
+   python -m src.make_test_set --n 30      # → eval/test_set_draft.json
+   ```
+2. **Review every draft by hand.** Reword questions so they sound like a real user,
+   correct the reference answers, delete weak ones, and add your own questions,
+   including 3–5 unanswerable ones (`expected_doc_ids: []`). Save the result as
+   `eval/test_set.json`. Doc ids are listed in `data/processed/metadata.jsonl`.
+
+### Running evaluations
+
+```bash
+python -m src.evaluate retrieval --k 1 3 5 10   # Hit Rate@k, MRR@k, Recall@k (cheap)
+python -m src.evaluate full --k 5               # full RAG + LLM-as-a-judge
+python -m src.evaluate full --k 3 5 10          # one run per k, for comparison
+python -m src.evaluate full --k 5 --limit 3     # quick smoke test on 3 questions
+python -m src.evaluate full --k 5 --local       # without Langfuse
+```
+
+**Metrics.** Retrieval metrics are computed over the top-k chunks against `expected_doc_ids`:
+- **Hit Rate@k**: share of questions where at least one top-k chunk comes from an expected document.
+- **MRR**: mean of 1 / rank of the first relevant chunk.
+- **Recall@k**: share of the expected documents that appear in the top-k.
+
+**Answer quality** is scored 1–5 by `JUDGE_MODEL` on three criteria:
+- **Faithfulness**: is every claim supported by the retrieved context?
+- **Relevance**: does the answer address the question?
+- **Correctness**: does it agree with the reference answer?
+
+**What gets saved.** With Langfuse on, `full` uploads the test set as the Langfuse
+Dataset `rag-test-set` and runs it as an Experiment. Every answer becomes a trace
+with its scores attached, the run gets `avg_*` scores, and you can compare runs in
+**Datasets → rag-test-set → Experiments**. Every run also writes
+`eval/results/<run>.json` (per-question answers, scores and judge comments) and
+adds a row to `eval/results/summary.md`, which is ready to paste into the report.
+
+**Comparing chunk sizes:**
+
+```bash
+CHUNK_SIZE_WORDS=300 CHUNK_OVERLAP_WORDS=40 INDEX_DIR=index_300 python -m src.ingest
+INDEX_DIR=index_300 python -m src.evaluate full --k 5
+```
 
 
 
