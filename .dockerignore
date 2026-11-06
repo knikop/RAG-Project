@@ -1,0 +1,20 @@
+# Keep the image small and secrets out of it. Documents and the index live in
+# Cloud Storage; the container downloads the index at startup.
+.env
+.env.*
+!.env.example
+.git
+.github
+.venv
+venv
+**/__pycache__
+**/*.pyc
+data/
+index/
+index_*/
+eval/
+deploy/
+*.md
+*.zip
+.idea
+.vscode
