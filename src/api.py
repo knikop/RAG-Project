@@ -9,7 +9,13 @@ Endpoints
 Run locally from the project root:
     uvicorn src.api:app --reload --port 8080
 then open http://localhost:8080/docs
+
+On Cloud Run (Phase 6) the index is downloaded from Cloud Storage at startup
+(GCS_BUCKET), and Langfuse traces are flushed before each response returns,
+because Cloud Run pauses the CPU between requests and buffered traces would
+otherwise sit unsent.
 """
+import os
 import time
 from contextlib import asynccontextmanager
 
@@ -17,9 +23,12 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
-from src.config import DEFAULT_TOP_K, PORT
+from src.config import DEFAULT_TOP_K, GCS_BUCKET, GCS_INDEX_PREFIX, ON_CLOUD_RUN, PORT
 from src.tracing import ENABLED as LANGFUSE_ENABLED
 from src.tracing import flush, score
+
+FLUSH_EACH_REQUEST = os.getenv("LANGFUSE_FLUSH_EACH_REQUEST",
+                               "true" if ON_CLOUD_RUN else "false").lower() == "true"
 
 
 # ---------------------------------------------------------------------------
@@ -29,10 +38,15 @@ from src.tracing import flush, score
 async def lifespan(app: FastAPI):
     from src.rag import RAGPipeline
     t0 = time.perf_counter()
+    if GCS_BUCKET:
+        from src.gcs_sync import download_index
+        download_index()
     try:
         app.state.rag = RAGPipeline()
     except FileNotFoundError as e:
-        raise RuntimeError("Index not found. Build it first with `python -m src.ingest`.") from e
+        hint = (f"Upload it to gs://{GCS_BUCKET}/{GCS_INDEX_PREFIX}/" if GCS_BUCKET
+                else "Build it first with `python -m src.ingest`.")
+        raise RuntimeError(f"Index not found. {hint}") from e
     app.state.load_seconds = round(time.perf_counter() - t0, 2)
     print(f"RAG pipeline ready in {app.state.load_seconds}s "
           f"({app.state.rag.retriever.index.ntotal} chunks)")
@@ -107,6 +121,8 @@ def health(request: Request):
                   "built_at": rag.retriever.info.get("built_at")},
         "model": rag.model,
         "langfuse_tracing": LANGFUSE_ENABLED,
+        "index_source": f"gs://{GCS_BUCKET}/{GCS_INDEX_PREFIX}/" if GCS_BUCKET else "local",
+        "revision": os.getenv("K_REVISION", "local"),  # Cloud Run revision name
     }
 
 
@@ -121,7 +137,10 @@ def query(body: QueryRequest, request: Request):
     except Exception as e:
         msg = str(e)
         status = 429 if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) else 502
-        raise HTTPException(status_code=status, detail=f"Generation failed: {msg[:300]}")
+        raise HTTPException(status_code=status, detail=f"RAG pipeline failed: {msg[:300]}")
+    finally:
+        if FLUSH_EACH_REQUEST:
+            flush()
     result.pop("_contexts", None)
     return result
 
@@ -132,7 +151,10 @@ def feedback(body: FeedbackRequest):
         raise HTTPException(status_code=503, detail="Langfuse is not configured")
     score(body.trace_id, name="user_feedback", value=1 if body.helpful else 0,
           comment=body.comment, data_type="BOOLEAN")
+    if FLUSH_EACH_REQUEST:
+        flush()
     return {"status": "recorded"}
+
 
 if __name__ == "__main__":
     import uvicorn
