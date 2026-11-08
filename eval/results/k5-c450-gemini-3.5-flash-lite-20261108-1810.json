@@ -1,0 +1,463 @@
+{
+  "type": "full",
+  "config": {
+    "top_k": "5",
+    "model": "gemini-3.5-flash-lite",
+    "judge": "gemini-3.5-flash-lite",
+    "embedder": "gemini:gemini-embedding-2:768",
+    "chunk_size_words": "450",
+    "index_dir": "index"
+  },
+  "summary": {
+    "n": 15,
+    "hit_rate": 1.0,
+    "mrr": 1.0,
+    "recall": 1.0,
+    "faithfulness": 5,
+    "relevance": 5,
+    "correctness": 4.857,
+    "latency_ms": 1799.96,
+    "tokens": 7528.2,
+    "errors": 0,
+    "judged": 14
+  },
+  "langfuse_url": "https://us.cloud.langfuse.com/project/cmvyge1e000l7ad0gz07682q4/experiments/results?baseline=ab6b3dea795149c6",
+  "questions": [
+    {
+      "id": "u003",
+      "question": "How much does Milvus cloud hosting cost per month?",
+      "answer": "I don't know based on the available documents. The context does contain information about pricing and cost considerations for Google Cloud's Vector Search, which can accommodate moderate-sized use cases for under $100 per month [1].",
+      "retrieved_doc_ids": [
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-weaviate-io-298d7e",
+        "https-docs-weaviate-io-weaviate-introduction-d40273",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5"
+      ],
+      "expected_doc_ids": [],
+      "scores": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1444.7
+      },
+      "judge_comments": {
+        "faithfulness": "The answer correctly states that the information is not in the context regarding Milvus cloud hosting, while accurately referencing the provided context for Google Cloud's Vector Search.",
+        "relevance": "The answer directly addresses the question by stating that the information is missing from the provided documents.",
+        "correctness": "The reference answer notes that the information is not in the documents, and the generated answer correctly responds that it does not know based on the documents."
+      },
+      "trace_id": "bbd7a54d91520d18bd6dd9ad1b398997"
+    },
+    {
+      "id": "u002",
+      "question": "How do I fine-tune a Llama 3 model with LoRA?",
+      "answer": "I don't know based on the available documents. The provided documents contain information about Retrieval-Augmented Generation (RAG) stages and concepts, as well as getting started with Chroma data infrastructure, but do not discuss fine-tuning a Llama 3 model with LoRA.",
+      "retrieved_doc_ids": [
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d"
+      ],
+      "expected_doc_ids": [],
+      "scores": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1688.1
+      },
+      "judge_comments": {
+        "faithfulness": "The system correctly stated that the information is not present in the provided documents.",
+        "relevance": "The system directly addressed the question by stating it could not answer based on the context.",
+        "correctness": "The system correctly identified that the context lacks information about fine-tuning Llama 3 with LoRA, matching the reference answer."
+      },
+      "trace_id": "0feb53ffad21a8c25764d5d9771f6f48"
+    },
+    {
+      "id": "u001",
+      "question": "What is the default distance metric in Qdrant?",
+      "answer": "I don't know based on the available documents. The context does contain information about semantic search, dense vectors, and vector searches using Pinecone, Chroma, and Google Cloud Vertex AI, but it does not mention Qdrant.",
+      "retrieved_doc_ids": [
+        "https-docs-pinecone-io-guides-search-semantic-sear-fd9c5a",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d"
+      ],
+      "expected_doc_ids": [],
+      "scores": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1726.7
+      },
+      "judge_comments": {
+        "faithfulness": "The answer correctly states that the information is not present in the context, which is fully faithful.",
+        "relevance": "The answer directly addresses the question by stating the information is missing.",
+        "correctness": "The answer agrees with the reference that the documents do not contain the information."
+      },
+      "trace_id": "dcab702f24f8711b378ab89b522f8767"
+    },
+    {
+      "id": "t012",
+      "question": "How does Azure AI Search support vector search?",
+      "answer": "Azure AI Search supports vector search through the following capabilities and features:\n\n* **Indexing, Storing, and Querying:** It allows you to index, store, and query vector embeddings within a search index [1]. It uses a nearest neighbors algorithm during indexing to place similar vectors close together [1], and returns documents with the requested $k$ nearest neighbors ($k$NN) upon querying [1].\n* **Vector Generation Approaches:** \n  * *Internal processing:* Offers integrated data chunking and vectorization via an indexer pipeline that connects to providers like Azure OpenAI [1].\n  * *External processing:* Allows you to generate embeddings externally and push pre-vectorized content directly into vector fields [1].\n* **Supported Scenarios:**\n  * *Similarity search:* Retrieves documents using queries encoded as vectors [2].\n  * *Hybrid search:* Executes vector and keyword searches in parallel within the same request, merging and ranking them into a unified result set [1][2].\n  * *Multimodal search:* Queries an embedding space composed of vectors from multiple content types (such as text and images) using multimodal embeddings [2].\n  * *Multilingual search:* Extensible to multiple languages using custom or built-in skills on the indexing side or vectorizers on the query side [2].\n  * *Filtered vector search:* Allows query requests to include both a vector query and a filter expression applied to text and numeric fields [1][2].\n* **Access Methods:** Vector search can be accessed using the Azure portal's Import data wizard, Search Service REST APIs, Azure SDKs (.NET, Python, and JavaScript), or other Azure offerings like Microsoft Foundry [3].",
+      "retrieved_doc_ids": [
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d"
+      ],
+      "expected_doc_ids": [
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1936.4
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim in the answer is directly supported by the provided context passages.",
+        "relevance": "The answer directly and comprehensively addresses how Azure AI Search supports vector search using the provided context.",
+        "correctness": "The answer agrees with the reference key facts and provides a detailed, accurate breakdown based on the retrieved documents."
+      },
+      "trace_id": "94bf231430b401c83a0b8e1899e3611e"
+    },
+    {
+      "id": "t011",
+      "question": "What is reranking and why does it improve search results?",
+      "answer": "Reranking is a process used in a two-stage vector retrieval system where initial search results are reordered using a more complex model or different criteria to provide a more accurate and nuanced ranking [1][3]. \n\nIt improves search results for the following reasons:\n* **Semantic Relevance:** A reranking model (typically a cross-encoder) scores results based on their semantic relevance to the query, returning a more accurate ranking [1][3].\n* **Handling Specificity:** It applies a more computationally expensive model to a smaller subset of results, which is especially useful when dealing with subtle or specific object sets in industries like legal, medical, or scientific literature [2][3].\n* **RAG Enhancement:** It serves as a simple and powerful method for improving quality in retrieval-augmented generation (RAG) pipelines [1].",
+      "retrieved_doc_ids": [
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-weaviate-io-weaviate-concepts-search-ba366f",
+        "https-docs-weaviate-io-weaviate-concepts-search-ba366f",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1"
+      ],
+      "expected_doc_ids": [
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1390.0
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim made in the answer is directly supported by the provided context passages.",
+        "relevance": "The answer directly and comprehensively addresses both parts of the question: what reranking is and why it improves search results.",
+        "correctness": "The answer completely aligns with the reference answer's key facts regarding two-stage retrieval and using a more precise model on a candidate subset."
+      },
+      "trace_id": "48c7afdfc5c517c0b9f23890345f27a9"
+    },
+    {
+      "id": "t010",
+      "question": "How do I upsert vectors into a Pinecone index?",
+      "answer": "To upsert vectors into a Pinecone index, the method depends on the type of index and whether you are upserting dense or sparse vectors:\n\n* **For a document index (dense vectors):** Use the Upsert documents operation by specifying the namespace, and formatting input documents with an `_id` field and the `dense_vector` field (declared in your index schema) containing your vector values [1][2].\n* **For a document index (sparse vectors):** Use the Upsert documents operation by specifying the namespace, and formatting input documents with an `_id` field and the `sparse_vector` field (declared in your index schema) with indices and values arrays [1]. (You can upsert sparse vectors when encoded by a learned model like `pinecone-sparse-english-v0` or generated by your application) [1][2].\n* **For legacy vector indexes:** See \"Upsert vectors\" [2].\n* **For bringing your own vectors directly:** Use an embedding model to convert your text to vectors, create an index that matches the model characteristics, and upsert your vectors directly [3].",
+      "retrieved_doc_ids": [
+        "https-docs-pinecone-io-guides-data-upsert-data-e3eeb3",
+        "https-docs-pinecone-io-guides-data-upsert-data-e3eeb3",
+        "https-docs-pinecone-io-guides-index-data-indexing--1ad8e1",
+        "https-docs-pinecone-io-guides-index-data-indexing--1ad8e1",
+        "https-docs-pinecone-io-guides-get-started-overview-6d0cdc"
+      ],
+      "expected_doc_ids": [
+        "https-docs-pinecone-io-guides-data-upsert-data-e3eeb3"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 3,
+        "latency_ms": 1506.0
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim made in the answer is directly supported by the provided context.",
+        "relevance": "The answer directly and comprehensively addresses how to upsert vectors into a Pinecone index based on the context.",
+        "correctness": "The answer provides detailed methods found in the text for document indexes and brings-your-own-vectors, but focuses more on document indexes than the concise legacy/record upsert summary expected by the reference."
+      },
+      "trace_id": "cab6de2b7f9aa4b1cc4e0e7659a792a2"
+    },
+    {
+      "id": "t009",
+      "question": "What are the main stages of building a RAG application in LlamaIndex?",
+      "answer": "The five key stages within RAG in LlamaIndex are:\n\n* **Loading:** Getting data from its source (such as text files, PDFs, websites, databases, or APIs) into your workflow using data connectors or readers [1][2].\n* **Indexing:** Creating a data structure (commonly using vector embeddings, which are numerical representations of meaning) to allow for querying the data [1][2].\n* **Storing:** Storing the index and metadata to avoid having to re-index the data [2].\n* **Querying:** Utilizing LLMs and LlamaIndex data structures to query the index through strategies like sub-queries, multi-step queries, and hybrid strategies [2].\n* **Evaluation:** Checking the effectiveness of the flow to provide objective measures of accuracy, faithfulness, and speed [2].",
+      "retrieved_doc_ids": [
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-llamaindex-ai-en-stable-module-guides-i-395533",
+        "https-docs-llamaindex-ai-en-stable-getting-started-11125c",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d"
+      ],
+      "expected_doc_ids": [
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-llamaindex-ai-en-stable-getting-started-11125c"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1324.3
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim in the answer is directly supported by the provided text.",
+        "relevance": "The answer directly and comprehensively addresses the question about the main stages of RAG in LlamaIndex.",
+        "correctness": "The answer completely agrees with the reference answer and includes all the key stages of RAG."
+      },
+      "trace_id": "8dffb08ae03c50ff06bcbd1d180ebae1"
+    },
+    {
+      "id": "t008",
+      "question": "How do I create a collection and add documents in Chroma?",
+      "answer": "To create a collection and add documents in Chroma, you can use the following steps:\n\n* **Create a collection:**\n  Initialize a collection by giving it a name using `create_collection` (or `get_or_create_collection` in Python) [2][4]:\n  ```python\n  collection = chroma_client.create_collection(name=\"my_collection\")\n  ```\n\n* **Add documents:**\n  Add your text documents to the collection along with unique string IDs using the `add` or `upsert` method [2][4]:\n  ```python\n  collection.add(\n      ids=[\"id1\", \"id2\"],\n      documents=[\n          \"This is a document about pineapple\",\n          \"This is a document about oranges\"\n      ]\n  )\n  ```\n  Chroma will automatically store your text and handle the embedding and indexing [2].",
+      "retrieved_doc_ids": [
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5"
+      ],
+      "expected_doc_ids": [
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1586.8
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim made in the answer regarding creating a collection and adding documents is directly supported by the provided context.",
+        "relevance": "The answer directly and comprehensively addresses the question of how to create a collection and add documents in Chroma.",
+        "correctness": "The answer completely agrees with the key facts in the reference answer regarding client, collection creation, and adding documents with IDs."
+      },
+      "trace_id": "69e568222efd3b8ad1efc9e43f3d7e9a"
+    },
+    {
+      "id": "t007",
+      "question": "How can I evaluate the quality of LLM outputs with Langfuse?",
+      "answer": "To evaluate the quality of LLM outputs with Langfuse, you can use several evaluation methods and workflows both online (on live production traces) and offline (before shipping changes) [1][2]:\n\n* **LLM-as-a-Judge**: Run fully managed LLM-as-a-judge evaluations on production or development traces for step-wise evaluations [2].\n* **Code Evaluators**: Run deterministic checks [1].\n* **User Feedback**: Collect explicit and implicit user feedback (such as thumbs-down via chat widgets or APIs) as scores on your traces [2][4].\n* **Manual Labeling / Annotation Queues**: Review and rate traces manually, or baseline your evaluation workflow using human annotations [1][3].\n* **Datasets and Experiments**: Create reusable test datasets and run experiments to systematically test your application, compare prompt, model, or code changes side by side, and check for regressions [1][2][3].\n* **CI/CD Experiments**: Block deploys and catch quality regressions before they reach production by integrating Langfuse experiments into CI pipelines (such as the GitHub Action) [1][4].\n* **Score Analytics**: Track and compare scores (like helpfulness and faithfulness) over time using statistics, trends, distributions, and custom dashboards [1][2].",
+      "retrieved_doc_ids": [
+        "https-langfuse-com-docs-evaluation-4720d8",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-guides-7b7012",
+        "https-langfuse-com-docs-observability-5b51aa"
+      ],
+      "expected_doc_ids": [
+        "https-langfuse-com-docs-evaluation-4720d8"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1763.3
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim made in the answer about evaluation methods in Langfuse is directly supported by the context passages.",
+        "relevance": "The answer directly and comprehensively addresses how to evaluate the quality of LLM outputs using Langfuse based on the provided text.",
+        "correctness": "The answer aligns very well with the reference answer and provides detailed, accurate facts found in the documents."
+      },
+      "trace_id": "63af7f51f8249b78a258314bc94c22c4"
+    },
+    {
+      "id": "t006",
+      "question": "What information does Langfuse tracing capture for an LLM application?",
+      "answer": "Langfuse tracing captures the full context of each request, including:\n\n* The exact prompt sent and the model's response (prompt/completion pairs) [1][2]\n* Token usage and model parameters [1][2]\n* Latency, timing, and metadata [1][2]\n* Retrieval steps, tool calls, and custom logic/operations [1][3]\n* Multi-turn conversations as sessions and user tracking [3]\n* Evaluation scores [2]",
+      "retrieved_doc_ids": [
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-docs-observability-get-started-12f149",
+        "https-langfuse-com-docs-observability-get-started-12f149"
+      ],
+      "expected_doc_ids": [
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-observability-get-started-12f149"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1112.8
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim in the answer is explicitly supported by the provided context passages.",
+        "relevance": "The answer directly and comprehensively addresses what Langfuse tracing captures for an LLM application.",
+        "correctness": "The answer agrees with the reference and includes key details like prompts, responses, token usage, latency, and tool calls."
+      },
+      "trace_id": "29df2edaac6068c9b626cd864b88b7a9"
+    },
+    {
+      "id": "t005",
+      "question": "How can I filter vector search results by metadata?",
+      "answer": "To filter vector search results by metadata, you can add metadata filters or Boolean rules to your queries depending on the vector search platform you are using:\n\n* **Pinecone:** Add a metadata filter when searching to limit results to documents matching specific key-value pairs (for example, filtering for a category metadata field) [1]. Pinecone's filtering language supports logical operators like `$and`, `$or`, and `$not`, as well as comparison operators [1].\n* **Google Cloud Vertex AI Vector Search:** Use Boolean rules and restrictions (such as categorical `restricts` or `numeric_restricts`) to ignore unwanted vectors and restrict results by attributes like category, price, or language [2][4].\n* **Azure AI Search:** Include a filter expression in your query request to apply filters to text and numeric fields for metadata filtering [3].\n* **Weaviate:** Use filter methods on properties or metadata (such as object ID, property length, and timestamps) when querying objects [5].",
+      "retrieved_doc_ids": [
+        "https-docs-pinecone-io-guides-search-filter-by-met-c25e39",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e",
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7"
+      ],
+      "expected_doc_ids": [
+        "https-docs-pinecone-io-guides-search-filter-by-met-c25e39",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 2315.8
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim in the answer is directly supported by the provided context documents.",
+        "relevance": "The answer directly and comprehensively addresses the question using details from multiple contexts.",
+        "correctness": "The answer aligns very well with the reference answer, accurately summarizing how different platforms handle metadata filtering for vector searches."
+      },
+      "trace_id": "a358643b210b6358985f4b3923a2dd03"
+    },
+    {
+      "id": "t004",
+      "question": "How does hybrid search combine dense and sparse embeddings?",
+      "answer": "Hybrid search combines dense and sparse embeddings by merging the results of semantic search (dense embeddings) and token-based keyword search (sparse embeddings) using Reciprocal Rank Fusion (RRF) [4][5]. \n\nThe mechanics of this combination include:\n* **Separate Measurement:** Because dense distance and sparse distance are measured in different spaces and cannot be directly compared to each other, RRF is used to effectively merge and rank the results from both spaces [4].\n* **Reciprocal Rank Calculation:** The inverse of each item's position (rank) in the respective list is calculated [4].\n* **Summing Ranks:** The reciprocal ranks for each item are summed across the ranked lists to produce a final score [4].\n* **Weighting via Alpha:** The `rrf_ranking_alpha` parameter allows developers to weight the dense and sparse search results when merging them [4]. For example, setting `rrf_ranking_alpha` to `0.5` merges both sets of results with equal weight, whereas values of `1` or `0` isolate either the dense or sparse results exclusively [4].",
+      "retrieved_doc_ids": [
+        "https-docs-pinecone-io-guides-search-hybrid-search-fc3ebe",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee"
+      ],
+      "expected_doc_ids": [
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-docs-pinecone-io-guides-search-hybrid-search-fc3ebe"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1409.1
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim in the answer is fully supported by the provided text.",
+        "relevance": "The answer directly and comprehensively addresses how hybrid search combines dense and sparse embeddings.",
+        "correctness": "The answer agrees with the reference by explaining the combination of dense and sparse embeddings and the use of RRF for merging results."
+      },
+      "trace_id": "f6b4763e9787a66f6bc76e094969c40e"
+    },
+    {
+      "id": "t003",
+      "question": "What task types can I set when generating text embeddings on Vertex AI?",
+      "answer": "You can set the following task types when generating text embeddings to convey your intended downstream application [1]:\n\n* **RETRIEVAL_QUERY**: Specifies that the input text is a query in a search or retrieval setting [1][2].\n* **RETRIEVAL_DOCUMENT**: Specifies that the input text is a document in a search or retrieval setting [1][2].\n* **SEMANTIC_SIMILARITY**: Specifies that the text is used for Semantic Textual Similarity (STS) [1][2].\n* **CLASSIFICATION**: Specifies that the embedding is used for classification [1][2].\n* **CLUSTERING**: Specifies that the embedding is used for clustering [2].\n* **QUESTION_ANSWERING**: Specifies that the query embedding is used for answering questions (use `RETRIEVAL_DOCUMENT` for the document side) [2].\n* **FACT_VERIFICATION**: Specifies that the query embedding is used for fact verification (use `RETRIEVAL_DOCUMENT` for the document side) [2].\n* **CODE_RETRIEVAL_QUERY**: Specifies that the query embedding is used for code retrieval for Java and Python (use `RETRIEVAL_DOCUMENT` for the document side) [2].\n\nIf the `task_type` parameter is left blank, the default value used is `RETRIEVAL_QUERY` [1].",
+      "retrieved_doc_ids": [
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d"
+      ],
+      "expected_doc_ids": [
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 4551.8
+      },
+      "judge_comments": {
+        "faithfulness": "Every listed task type and description is directly supported by the context.",
+        "relevance": "The answer directly and comprehensively addresses the user's question about available task types.",
+        "correctness": "The answer completely and accurately aligns with all key facts provided in the reference answer."
+      },
+      "trace_id": "94cc55451f511187d0603bdea31c6b28"
+    },
+    {
+      "id": "t002",
+      "question": "What does Vertex AI RAG Engine do and when would I use it?",
+      "answer": "**What Vertex AI RAG Engine does:**\nVertex AI RAG Engine is a fully managed service that helps you build and deploy retrieval-augmented generation (RAG) implementations using your own data and methods [2]. It solves complex infrastructure challenges—such as efficient vector storage, intelligent chunking, optimal retrieval strategies, and precise augmentation—while allowing you to customize components for your specific use case [2]. \n\nKey capabilities and features include:\n* **Adaptability and Customization:** You can choose your models (including hundreds of LLMs in Vertex AI Model Garden like Google's Gemini, Llama, and Claude), vector databases (such as Pinecone, Weaviate, or Vertex AI Vector Search), and data sources [2][3]. It also allows you to tune parsing options (chunk size and overlap) and retrieval strategies [3].\n* **Data Ingestion:** It uses a growing list of connectors (such as Cloud Storage, Google Drive, Jira, Slack, or local files) to handle the ingestion process through an interface [2].\n* **Native Integration:** It is natively integrated as a tool with the Gemini API to create grounded, contextually relevant conversations [3].\n* **Evaluation:** You can set up multiple RAG engines with different configurations to evaluate what works best [2].\n\n**When you would use it:**\nYou would use Vertex AI RAG Engine when you need to bridge the gap between AI model demos and real-world enterprise performance by implementing RAG [2]. It is useful for:\n* Building trust in AI outputs by grounding them in your enterprise data and reducing hallucinations [2][4].\n* Adapting to existing infrastructure without being locked into a single approach, allowing your system to grow and evolve through simple configuration changes [2][3].\n* Quickly experimenting via DIY capabilities for low-to-medium complexity use cases, or scaling up for more extensive knowledge bases using options like Vertex AI Search [1][2].",
+      "retrieved_doc_ids": [
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1",
+        "https-docs-cloud-google-com-generative-ai-app-buil-aa38fb"
+      ],
+      "expected_doc_ids": [
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "latency_ms": 1951.8
+      },
+      "judge_comments": {},
+      "trace_id": "40230728279f7335a0320602fc64c3fe"
+    },
+    {
+      "id": "t001",
+      "question": "What is retrieval-augmented generation and how does it reduce hallucinations?",
+      "answer": "Retrieval-Augmented Generation (RAG) is an AI framework that combines the strengths of traditional information retrieval systems (such as search and databases) with the capabilities of generative large language models (LLMs) [1]. \n\nRAG reduces generative AI hallucinations by providing relevant \"facts\" from external or source data as part of the input prompt given to the LLM [1]. This ensures that the generated output is entirely grounded on those facts while answering the user's question [1].",
+      "retrieved_doc_ids": [
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860"
+      ],
+      "expected_doc_ids": [
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1291.8
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim in the answer is directly supported by the provided text.",
+        "relevance": "The answer directly addresses both parts of the question clearly and concisely.",
+        "correctness": "The answer completely agrees with the reference answer regarding the definition of RAG and how it reduces hallucinations."
+      },
+      "trace_id": "c4eab42cbfa9c14863457df5642a7c1a"
+    }
+  ]
+}

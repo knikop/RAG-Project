@@ -201,7 +201,8 @@ def judge(question: str, answer: str, contexts: list[str], reference: str,
             data = json.loads(match.group(0) if match else text)
             return {k: data.get(k) for k in JUDGE_SCHEMA["properties"]}
         except Exception as e:
-            retryable = any(c in str(e) for c in ("429", "500", "503", "RESOURCE_EXHAUSTED"))
+            retryable = any(c in str(e) for c in ("429", "500", "503", "504", "RESOURCE_EXHAUSTED",
+                                                  "DEADLINE_EXCEEDED"))
             if attempt == 4 or not (retryable or isinstance(e, json.JSONDecodeError)):
                 print(f"    judge failed: {str(e)[:120]}")
                 return {}
@@ -416,7 +417,9 @@ def run_full(args):
                                     "Hit@k", "MRR", "Faithfulness /5", "Relevance /5",
                                     "Correctness /5", "Latency ms", "Tokens"],
                        [[run_name, today(), rag.model, info["chunk_size_words"], k,
-                         summary["n"], summary["hit_rate"], summary["mrr"],
+                         summary["n"] if summary["judged"] == summary["n"]
+                         else f"{summary['n']} (judged {summary['judged']})",
+                         summary["hit_rate"], summary["mrr"],
                          summary["faithfulness"], summary["relevance"],
                          summary["correctness"], summary["latency_ms"], summary["tokens"]]])
 
@@ -427,13 +430,20 @@ def summarize(item_results) -> dict:
         s[name] = mean(e.value for r in item_results for e in r.evaluations if e.name == name)
     s["tokens"] = mean((r.output or {}).get("tokens") for r in item_results)
     s["errors"] = sum(1 for r in item_results if not r.output)
+    s["judged"] = sum(1 for r in item_results
+                      if any(e.name == "faithfulness" for e in r.evaluations))
     return s
 
 
 def print_summary(s):
-    print(f"\n  questions      {s['n']}  (errors: {s['errors']})")
+    print(f"\n  questions      {s['n']}  (answer errors: {s['errors']}, "
+          f"judged: {s['judged']}/{s['n']})")
     for name in METRICS + ["tokens"]:
         print(f"  {name:<14} {s[name]}")
+    if s["judged"] < s["n"]:
+        print(f"\n⚠ Only {s['judged']} of {s['n']} answers were graded by the judge, so "
+              "faithfulness/relevance/correctness\n  are averages of those few. Usually a "
+              "Gemini quota limit: see the README's troubleshooting table.")
 
 
 # ===========================================================================

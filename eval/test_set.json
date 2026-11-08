@@ -65,8 +65,7 @@
     "id": "t010",
     "question": "How do I upsert vectors into a Pinecone index?",
     "expected_doc_ids": ["https-docs-pinecone-io-guides-data-upsert-data-e3eeb3"],
-    "reference_answer": "Use the upsert operation to write records into a namespace of the index. Each record has an ID, the vector values (dense and/or sparse) and optional fields stored as metadata for filtering. If the ID already exists, upserting overwrites the existing record.",
-    "category": "how-to"
+    "reference_answer": "Use the Upsert documents operation to write documents into a namespace of the index. Each document has an _id field and the vector field declared in the index schema (dense vector values, or a sparse vector with indices and values arrays), plus optional other fields stored as metadata for filtering. If an ID already exists, upserting overwrites the entire document. Legacy vector indexes are covered by a separate 'Upsert vectors' guide.",    "category": "how-to"
   },
   {
     "id": "t011",
