@@ -1,0 +1,82 @@
+Chroma is joining ReplitRead the announcement →
+Open-source search infrastructure for AI
+Fast, serverless, and scalable infrastructure supporting vector, full-text, regex, and metadata search. Built on object storage and trusted by millions of developers. Open-source Apache 2.0.
+Or, get started locally.AI AppChromaknowledge_base - 1,277,467 recordsawaiting query input15M+ monthly downloadsApache 2.0
+27k Github starsLow latency searchFast queries over billions of multi-tenant indexes.Up to 10x cheaperBuilt on object storage with automatic data tiering.No engineering opsScales with your data and traffic. SOC 2 Type II.Features◇Sparse vector searchLexical search (BM25, SPLADE)◆Vector searchSemantic similarity search●Full-text searchTrigram and regex search◐Metadata searchFiltering and faceted search◊ForkingDataset versioning, A/B testing, and roll-outs▣CLICommand-line tools for development
+// configure client and collection for sparse embeddings (BM25, SPLADE)
+// Add documents with sparse embeddings (BM25) await collection.add({ ids: ["id1", "id2"], documents: ["Document about databases", "ML tutorial"]
+})
+// Query with sparse vector const sparseRank = Knn({ query: "ML", key: "sparse_embedding" });
+// Build and execute search const search = new Search()
+.rank(sparseRank)
+.limit(10)
+.select(K.DOCUMENT, K.SCORE);
+const results = await collection.search(search);
+Terminal Output$ node sparse-search.js
+Connecting to Chroma...
+✓ Connected successfully
+Creating collection 'my_collection'...
+✓ Collection created
+Adding documents with sparse embeddings (BM25)...
+✓ Added 2 documents
+Querying with sparse vector...
+✓ Query completed in 18ms
+Results (ranked by BM25 score):
+[
+{ id: "id1", document: "Document about databases", score: 0.87, metadata: {}
+},
+{ id: "id2", document: "ML tutorial", score: 0.45, metadata: {}
+}
+]PerformanceFast search over billions of multi-tenant indexesChroma's indexes are built and optimized for object-storage offering unparalleled cost and performance. State-of-the-art vector, full-text, and regex search.LatencyQuery Latency@384 dim at 100k vectorsWarmColdp5020ms650msp9027ms1.2sp9957ms1.5sContact us to run a POC for your specific workload.
+Dedicated clusters can be scaled to your specific requirements.Technical specsWrite throughput (per collection)30 MB/s (2000+ QPS)Concurrent reads (per collection)10 (200+ QPS)Collections per database1MRecords per collection5MRecall90-100%Zero-ops infra
+┌───────────────────────────────┐
+│ Query Layer │
+│ Fast memory cache (hot) │
+│ SSD cache (warm) │
+└───────────────────────────────┘
+↕ Intelligent tiering
+┌───────────────────────────────┐
+│ Storage Layer │
+│ S3 / GCS (cold) │
+│ • All vectors │
+│ • All metadata │
+│ • All indexes │
+└───────────────────────────────┘
+Unlike legacy search systems, Chroma is a database you'll want to be on-call for.
+✓Auto-scales with usage✓No manual tuning✓Serverless pricing
+Chroma takes full advantage of object storage with automatic query-aware data tiering and caching.
+✓Vectors are large: 1GB text → 15GB of vectors✓Memory is expensive: $5/GB/mo✓Object storage is not: $0.02/GB/moEnterprise
+Chroma brings the security, compliance, education and operational model enterprises need with our Apache 2.0 architecture.
+Multi-cloud/multi-region replication and point-in-time-recovery ensure a resilient and scalable search system with the same 0-ops story as Cloud.
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+▓░ ░▓
+▓░ ┌──────────── YOUR VPC ─────────────┐ ░▓
+▓░ │ │ ░▓
+▓░ │ █ DATA PLANE █ │ ░▓
+▓░ │ │ ░▓
+▓░ │ Your data, your cloud │ ░▓
+▓░ │ │ ░▓
+▓░ │ │ ░▓
+▓░ └───────────────────────────────────┘ ░▓
+▓░ │ ░▓
+▓░ │ ░▓
+▓░ ▼ ░▓
+▓░ ═════════════════════════════════════ ░▓
+▓░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ░▓
+▓░ ░▓
+▓░ ┌────────── CHROMA VPC ─────────────┐ ░▓
+▓░ │ │ ░▓
+▓░ │ █ CONTROL PLANE █ │ ░▓
+▓░ │ │ ░▓
+▓░ │ Managed by Chroma │ ░▓
+▓░ │ Monitoring, backups, ops │ ░▓
+▓░ │ │ ░▓
+▓░ └───────────────────────────────────┘ ░▓
+▓░ ░▓
+▓░ ✓ Single-tenant clusters ░▓
+▓░ ✓ Multi-region replication ░▓
+▓░ ✓ 0-ops management ░▓
+▓░ ░▓
+▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▓
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+[▶] Videos[●] Open source communityOpen-source databases give your team the control and flexibility to build exactly what you need. No licensing limits, no vendor lock-in, just reliable performance backed by a large community.Github →Chroma has over 26k GitHub stars and is used in over 90k other open-source codebases on GitHub. It is downloaded over 11M times a month.Discord →Join the Discord to see what people are building!Run Chroma OSS →Run Chroma on your own infrastructure with our open-source deployment guides.[◆] SupportOpen-source →Join our 10K person strong Discord community to get fast and expert help from the open-source community.All plans →Helpful support direct from engineers on the Chroma teamPro plan →Direct Slack communication for fast support and help designing and iterating your search system.Enterprise plan →Customized SLAs ensure your team gets 24/7 assistance.[▲] ResearchOur research spans both basic and applied research for search, retrieval, agents, and context engineering.[■] UpdatesChroma's project is rapidly improving. Here are the latest updates.We’re looking for curious people who are dedicated to becoming world-class at their craft to join our team.Get startedGet up and running in 30 seconds or less with $5 in free credits.Quick Startpip install chromadbJavaScript / TypeScriptJavaScript / TypeScript getting started docs →npm install chromadb

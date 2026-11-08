@@ -1,0 +1,31 @@
+With over 20M open source downloads and thousands of customers, Weaviate is a core piece of the stack for leading startups, scale-ups, and enterprises.
+RAG
+“I need peace of mind. When we are scaling our systems, I don't want to worry about scalability and uptime of our vector database as it serves as a core foundation supporting all our services.”
+“Weaviate stood out as it’s clearly built for production use, not just testing. It was the only solution with an efficient tenant system that scaled to our workload of tens of thousands of segmented indexes.”
+“Before MarvelX, I implemented Weaviate in banking where security was really important. Being able to have trust in something battle-tested is very important.”
+“I need peace of mind. When we are scaling our systems, I don't want to worry about scalability and uptime of our vector database as it serves as a core foundation supporting all our services.”
+“Weaviate stood out as it’s clearly built for production use, not just testing. It was the only solution with an efficient tenant system that scaled to our workload of tens of thousands of segmented indexes.”
+“Before MarvelX, I implemented Weaviate in banking where security was really important. Being able to have trust in something battle-tested is very important.”
+Spin up a cluster, point it at your data, and go. Weaviate can take care of embeddings, ranking, and auto-scaling so you can ship features, not infrastructure.
+One foundation for search, RAG, agents, and everything that comes next.
+AI-first features under one roof
+Avoid separate systems and complex data pipelines. Write less custom code and build AI apps faster.
+Billion-scale architecture
+Adapt to any workload. Scale seamlessly as you grow up or out, all while optimizing costs.
+A partner in innovation
+Fuel your AI products with cutting-edge features and first-class support from our global team of experts.
+Where the AI builders build
+Get AI database tutorials, training, courses, resources, and support for builders of all levels.
+Production-ready for Enterprise
+Meet enterprise requirements and run securely in our cloud or yours.
+Security & governance
+Global scalability
+Multi-tenancy
+Observability
+High availability
+RBAC, SOC 2, and HIPAA
+BEFORE WEAVIATE
+WITH WEAVIATE
+GET STARTED
+Let's build together
+Spin up a cluster, point it at your data, and go. Weaviate can take care of embeddings, ranking, and auto-scaling so you can ship features, not infrastructure.

@@ -1,4 +1,4 @@
-This document provides a reference architecture that you can use to design the infrastructure for a generative AI application with retrieval-augmented generation (RAG) by using Gemini Enterprise and Agent Platform. This reference architecture demonstrates how to use managed services and deploy a single AI agent to facilitate an end-to-end RAG dataflow. Gemini Enterprise serves as the unified platform for agent orchestration across the enterprise. Agent Platform accelerates the development and deployment of custom agents and provides managed datastores to facilitate efficient retrieval for RAG.
+This document provides a reference architecture that you can use to design the infrastructure for a generative AI application with retrieval-augmented generation (RAG) by using Gemini Enterprise and Gemini Enterprise Agent Platform. This reference architecture demonstrates how to use managed services and deploy a single AI agent to facilitate an end-to-end RAG dataflow. Gemini Enterprise serves as the unified platform for agent orchestration across the enterprise. Agent Platform accelerates the development and deployment of custom agents and provides managed datastores to facilitate efficient retrieval for RAG.
 The intended audience for this document includes architects, developers, and administrators of generative AI applications. The document assumes that you have a basic understanding of AI, machine learning (ML), and large language model (LLM) concepts. This document doesn't provide guidance about how to design and develop a generative AI application. For information about how to design an application, see Develop a generative AI application.
 Architecture
 The following diagram shows a high-level view of the architecture that this document presents:
@@ -14,9 +14,9 @@ The data ingestion subsystem ingests data from external sources and prepares the
 - Data engineers upload data from external sources to a Cloud Storage bucket. The external sources might be applications, databases, or streaming services.
 - Upon completion, Cloud Storage publishes a message to a Pub/Sub topic.
 - The Pub/Sub topic triggers a processing job to run in Cloud Run functions.
-- Cloud Run functions processes the raw data by generating and storing the metadata as JSON Lines (JSONL) files. The JSONL files are stored into a separate Cloud Storage bucket.
+- Cloud Run functions processes the raw data by generating and storing the metadata as JSON Lines (JSONL) files. The JSONL files are stored in a separate Cloud Storage bucket.
 - Upon completion, Cloud Run functions publishes a message to a Pub/Sub topic.
-- The Pub/Sub topic triggers a processing job to run in the managed datastore within Gemini Enterprise. The processing job pulls the raw ingested data and metadata from the Cloud Storage buckets, then parses and chunks the data for efficient retrieval during serving. Gemini Enterprise automatically generates vector embeddings without any configuration necessary.
+- The Pub/Sub topic triggers a downstream Cloud Run function that calls the documents.import method of the Discovery Engine API to start an import job in the managed datastore within Gemini Enterprise. The import job pulls the raw ingested data and metadata from the Cloud Storage buckets, then parses and chunks the data for efficient retrieval during serving. Gemini Enterprise automatically generates vector embeddings without any configuration necessary.
 Serving subsystem
 The serving subsystem handles the query-response flow between the generative AI application and its users. The following are the steps in the serving flow:
 - An application user sends a query through one of the Cloud Run frontend services. You can customize these services for different experiences, such as a chatbot UI, a search page, or a mobile application.
@@ -24,7 +24,7 @@ The serving subsystem handles the query-response flow between the generative AI 
 - The backend service sends the prepared request to Gemini Enterprise by using the Gemini Enterprise API endpoint to initiate the RAG workflow.
 - To process the query, Gemini Enterprise uses the enterprise search and custom agent to perform the following tasks:
 - Create an embedding of the user's query.
-- Perform a semantic search on the indexed data in the Managed datastore to find the most relevant information.
+- Perform a semantic search on the indexed data in the managed datastore to find the most relevant information.
 - Augment the original query with the retrieved data from the managed datastore to create a detailed, contextual prompt.
 - Generate a final response that's based on the augmented prompt.
 - Gemini Enterprise sends the generated response to the Cloud Run backend service.
@@ -32,38 +32,35 @@ The serving subsystem handles the query-response flow between the generative AI 
 Products used
 This reference architecture uses the following Google Cloud products:
 - Gemini Enterprise: A fully-managed secure platform to deploy and manage AI agents within an enterprise.
--
-Gemini Enterprise Agent Platform: A comprehensive platform that lets you build, scale, govern, and optimize enterprise‐grade AI agents.
+- Gemini Enterprise Agent Platform: A comprehensive platform that lets you build, scale, govern, and optimize enterprise‐grade AI agents.
 - Agent Runtime on Gemini Enterprise Agent Platform: A platform that lets you run, manage, and scale AI agents in production.
 - Cloud Run: A serverless compute platform that lets you run containers directly on top of Google's scalable infrastructure.
+- Cloud Run functions: A serverless compute platform that lets you run single-purpose functions directly in Google Cloud.
 - Pub/Sub: An asynchronous and scalable messaging service that decouples services that produce messages from services that process those messages.
 - Cloud Storage: A low-cost, no-limit object store for diverse data types. Data can be accessed from within and outside Google Cloud, and it's replicated across locations for redundancy.
 Use cases
 This architecture is designed for enterprise scenarios where your generative AI application needs access to the most current information and requires deep, contextual understanding to provide accurate responses.
 The architecture includes a custom data ingestion subsystem to address two key enterprise requirements:
-- Real-time data availability: The event-driven pipeline processes new data as soon as it's available in your organization—for example, a new product guide or an updated report. The pipeline also makes the information available in your managed datastore. This design helps to mitigate information staleness because it ensures that there's a minimal delay between data availability and use.
-- Enriched contextual search: The custom processing job allows your organization to apply its own business logic to enrich data with valuable metadata. The Cloud Run function can tag each document with specific attributes like product line, author, location, or document type. This rich metadata helps the agent to narrow down its search and deliver more precise, context-aware answers.
+- Real-time data availability: The event-driven pipeline processes new data as soon as it's available in your organization—for example, a new product guide or an updated report. The pipeline also makes the information available in your managed datastore. This design helps to mitigate information staleness because it helps minimize the delay between data availability and use.
+- Enriched contextual search: The custom processing job lets your organization apply its own business logic to enrich data with valuable metadata. The Cloud Run function can tag each document with specific attributes like product line, author, location, or document type. This rich metadata helps the agent to narrow down its search and deliver more precise, context-aware answers.
 RAG is an effective technique to improve the quality of output that's generated from an LLM. This section provides examples of use cases for which you can use RAG-capable generative AI applications.
 Personalized product recommendations
 An online shopping site might use an LLM-powered chatbot to assist customers with finding products or getting shopping-related help. The questions from a user can be augmented by using historical data about the user's buying behavior and website interaction patterns. The data might include user reviews and feedback that's stored in an unstructured datastore or search-related metrics that are stored in a web analytics data warehouse. The augmented question can then be processed by the LLM to generate personalized responses that the user might find more appealing and compelling.
 Clinical assistance systems
-Doctors in hospitals need to quickly analyze and diagnose a patient's health condition to make decisions about appropriate care and medication. A generative AI application that uses a medical LLM like Med-PaLM can be used to assist doctors in their clinical diagnosis process. The responses that the application generates can be grounded in historical patient records by contextualizing the doctors' prompts with data from the hospital's electronic health record (EHR) database or from an external knowledge base like PubMed.
+Clinicians in hospitals need to review and synthesize patient health information to make informed care decisions. A generative AI application that uses a medical foundation model like MedGemma can help clinicians summarize clinical notes and review medical context. The responses that the application generates can be grounded in historical patient records by contextualizing prompts with data from the hospital's electronic health record (EHR) database or from an external knowledge base like PubMed.
 Efficient legal research
-Generative AI-powered legal research lets lawyers quickly query large volumes of statutes and case laws to identify relevant legal precedents or summarize complex legal concepts. The output of such research can be enhanced by augmenting a lawyer's prompts with data that's retrieved from the law firm's proprietary corpus of contracts, past legal communication, and internal case records. This design approach ensures that the generated responses are relevant to the legal domain that the lawyer specializes in.
+Generative AI-powered legal research lets lawyers quickly query large volumes of statutes and case laws to identify relevant legal precedents or summarize complex legal concepts. The output of such research can be enhanced by augmenting a lawyer's prompts with data that's retrieved from the law firm's proprietary corpus of contracts, past legal communication, and internal case records. This design approach helps generate responses that are relevant to the legal domain that the lawyer specializes in.
 Design alternatives
 This section presents alternative design approaches that you can consider for your RAG-capable generative AI application in Google Cloud.
 AI infrastructure alternatives
 For a list of architecture guides to design and deploy generative AI applications with RAG in Google Cloud, see Generative AI with RAG.
 Application hosting options
-In the architecture that's shown in this document, Cloud Run is the host for the generative AI application and data processing. Cloud Run is an application that is developer-focused and fully managed. You can also deploy your application to Agent Runtime on Gemini Enterprise Agent Platform, GKE clusters, or to Compute Engine VMs.
+In the architecture that's shown in this document, Cloud Run is the host for the generative AI application and data processing. Cloud Run is a platform that is developer-focused and fully managed. You can also deploy your application to Agent Runtime on Gemini Enterprise Agent Platform, Google Kubernetes Engine (GKE) clusters, or to Compute Engine VMs.
 To choose an application host, consider the following trade-offs between configuration flexibility and management effort:
-- With the serverless Cloud Run option, you deploy your custom services to a preconfigured, managed environment. To host the frontend services and the custom backend logic for request pre-processing, this architecture requires the ability to deploy custom applications.
-- With the Agent Runtime option, you use a fully managed platform that's designed for agent serving. Agent Runtime reduces management overhead and ensures tight integration with Gemini Enterprise.
+- With the serverless Cloud Run option, you deploy your custom services to a preconfigured, managed environment. To host the frontend services and the custom backend logic for request preprocessing, this architecture requires the ability to deploy custom applications.
+- With the Agent Runtime option, you use a fully managed platform that's designed for agent serving. Agent Runtime reduces management overhead and provides tight integration with Gemini Enterprise.
 - With Compute Engine VMs and GKE containers, you're responsible for managing the underlying compute resources, but you have greater configuration flexibility and control.
 For more information about choosing an appropriate application hosting service, see the following documents:
-- Is my app a good fit for Cloud Run?
-- Select a managed container runtime environment
-- Hosting Applications on Google Cloud
 Other infrastructure options
 For information about other infrastructure options, supported models, and grounding techniques that you can use for generative AI applications in Google Cloud, see Choose models and infrastructure for your generative AI application.
 Design considerations
@@ -74,7 +71,6 @@ This section describes design considerations and recommendations to design a top
 For security principles and recommendations that are specific to AI and ML workloads, see AI and ML perspective: Security in the Well-Architected Framework.
 Agent Platform
 Agent Platform supports Google Cloud security controls that you can use to meet your requirements for data residency, data encryption, network security, and access transparency. For more information, see the following documentation:
-Gemini Enterprise deletes user-requested data within 60 days. For more information, see Data deletion on Google Cloud.
 Generative AI models might produce harmful responses, especially when they are explicitly prompted for such responses. To enhance safety and mitigate potential misuse, you can configure content filters to act as barriers to harmful responses. For more information, see Safety and content filters.
 Cloud Run
 By default, Cloud Run encrypts data by using Google-owned and Google-managed encryption keys. To protect your containers by using keys that you control, you can use customer-managed encryption keys (CMEKs). For more information, see Using customer managed encryption keys.
@@ -92,10 +88,13 @@ Reliability
 This section describes design considerations and recommendations to build and operate reliable infrastructure for your deployment in Google Cloud.
 For reliability principles and recommendations that are specific to AI and ML workloads, see AI and ML perspective: Reliability in the Well-Architected Framework.
 Agent Platform
-Agent Platform ensures data residency at rest. Agent Platform stores your source data, which includes data for RAG in the managed datastore, within the Google Cloud location that you have selected. This separation of processing from storage is a fundamental aspect of how the platform provides both high reliability and compliance.
+Agent Platform supports data residency at rest. Agent Platform stores your source data, which includes data for RAG in the managed datastore, within the Google Cloud location that you have selected. This separation of processing from storage is a fundamental aspect of how the platform provides both high reliability and compliance.
 Cloud Run
-Cloud Run is a regional service that stores data synchronously across multiple zones within a region. The service automatically load-balances the traffic across the zones. If a zone outage occurs, Cloud Run jobs continue to run and data isn't lost. If a region outage occurs, the Cloud Run jobs stop running until Google resolves the outage.
-Individual Cloud Run jobs or tasks might fail. To handle such failures, you can use task retries and checkpointing. For more information, see Jobs retries and checkpoints best practices.
+Cloud Run is a regional service that automatically distributes and load-balances stateless service instances across multiple zones within a region. If a zone outage occurs, Cloud Run services and Cloud Run functions continue to run without interruption. For resilience against regional outages, you can deploy Cloud Run services across multiple regions behind a global external Application Load Balancer. For more information, see Serve traffic from multiple regions.
+In the data ingestion subsystem, event-driven Cloud Run functions might experience transient failures or receive duplicate events due to at-least-once delivery. To handle these scenarios reliably, consider the following best practices:
+- Design idempotent functions so that reprocessing an event produces the same result without creating duplicate records.
+- Configure event-driven function retries with exponential backoff on the Pub/Sub trigger to recover from transient downstream errors.
+- Configure a Pub/Sub dead-letter topic to isolate messages that repeatedly fail processing for separate inspection and replay.
 Cloud Storage
 You can create Cloud Storage buckets in one of three location types: regional, dual-region, or multi-region. For data in regional buckets, Cloud Storage synchronously replicates that data across multiple zones within a region. For higher availability, you can use dual-region or multi-region buckets, where Cloud Storage replicates data asynchronously across regions. Ensure that your choice aligns with your compliance requirements.
 Cost optimization
@@ -104,18 +103,23 @@ For cost optimization principles and recommendations that are specific to AI and
 Agent Platform
 The underlying AI model that the agent invokes can directly influence the cost to use that agent. Pricing is calculated based on the number of input and output tokens for each request. For more information, see Generative AI on Agent Platform quotas and system limits and the Google Cloud pricing calculator.
 For information about how to minimize token count to reduce cost, see the Context caching overview.
-Cloud Run functions
-When you create Cloud Run jobs, you specify the amount of memory and CPU to be allocated to the container instance. To control costs, start with the default CPU and memory allocations. To improve performance, you can increase the allocation by configuring the CPU limit and memory limit.
-If you can predict the CPU and memory requirements of your Cloud Run jobs, then you can save money with discounts for committed usage. For more information, see Cloud Run committed use discounts.
+Cloud Run
+To optimize the cost of your Cloud Run services and Cloud Run functions, consider the following recommendations:
+- Billing settings: Choose an appropriate billing setting based on your traffic pattern. Use request-based billing (default) for sporadic or spiky workloads—such as event-driven Cloud Run functions in the data ingestion pipeline—so that you pay for CPU and memory only while requests are processed. For Cloud Run services with steady, predictable traffic, consider instance-based billing, which eliminates the per-request fee and charges a lower per-second compute rate.
+- CPU, memory, and concurrency: Start with the default CPU and memory allocations and adjust the CPU limit and memory limit based on monitored utilization. Tune the maximum concurrent requests per instance so that fewer instances can handle concurrent I/O-bound requests (such as waiting on model or API responses).
+- Instance scaling limits: Configure maximum instances to cap scaling costs during unexpected traffic spikes, and balance minimum instances against cold-start latency requirements.
+- Committed use discounts: If you can predict the compute requirements of your Cloud Run workloads, you can reduce costs with Cloud Run committed use discounts.
+For more information, see Best practices for cost-optimized Cloud Run services.
 Cloud Storage
 For the Cloud Storage bucket that you use to load data into the data ingestion subsystem, choose an appropriate storage class based on the data-retention and access-frequency requirements of your workloads. For example, you can choose the Standard storage class, and use Object Lifecycle Management to control storage costs. Object Lifecycle Management automatically downgrades objects to a lower-cost storage class or deletes objects based on conditions that you set.
 Performance optimization
 This section describes design considerations and recommendations to design a topology in Google Cloud that meets the performance requirements of your workloads.
 For performance optimization principles and recommendations that are specific to AI and ML workloads, see AI and ML perspective: Performance optimization in the Well-Architected Framework.
 Gemini Enterprise
-To reduce latency during serving, stream responses by sending model responses before the agent generates the complete output. This enables real-time processing of the output, and you can immediately update your user interface and perform other concurrent tasks. Streaming enhances perceived responsiveness and creates a more interactive user experience. For more information, see Stream answers.
+To reduce latency during serving, stream responses by sending model responses before the agent generates the complete output. This enables real-time processing of the output, and you can immediately update your user interface and perform other concurrent tasks. Streaming enhances perceived responsiveness and creates a more interactive user experience. For more information, see Get search results using StreamAssist.
+When you build and register custom Agent Development Kit (ADK) agents on Agent Runtime, minimize sequential multi-agent hops, tool round-trips, and redundant summarization passes to reduce end-to-end turn latency. For more information, see Best practices for performance and reliability.
 Cloud Run
-Adjust the memory and CPU allocation for the Cloud Run instances based on performance requirements. For more information, see Configure CPU limits for jobs and Configure memory limits for services.
+Adjust the CPU and memory allocations for your Cloud Run services and Cloud Run functions based on workload performance requirements. To reduce cold-start latency when scaling from zero, enable startup CPU boost to temporarily provide additional CPU during container instance startup, or configure minimum instances to keep instances warm. For more information, see Configure CPU limits for services and Configure memory limits for services.
 Cloud Storage
 To upload large files, you can use a method called parallel composite uploads. With this strategy, the large file is split into chunks. You upload the chunks to Cloud Storage in parallel, and Cloud Storage then reassembles the data in Google Cloud. Parallel composite uploads can be faster than regular upload operations if you have sufficient network bandwidth and disk speed. However, this strategy has some limitations and cost implications. For more information, see Parallel composite uploads.
 Deployment

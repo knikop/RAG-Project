@@ -24,7 +24,7 @@ def main():
     docs = [json.loads(l) for l in METADATA_FILE.read_text(encoding="utf-8").splitlines() if l]
     words = [d["n_words"] for d in docs]
     # document num changed for testing
-    print(f"Documents: {len(docs)}   (need ≥ 20)")
+    print(f"Documents: {len(docs)}   (need ≥ 50)")
     print(f"Words: total {sum(words):,} | min {min(words)} | median {int(statistics.median(words))}"
           f" | max {max(words)}")
     print("By type:", {t: sum(d["source_type"] == t for d in docs)

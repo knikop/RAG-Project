@@ -1,0 +1,167 @@
+Gemini Enterprise Agent Platform
+
+Stay organized with collections
+
+Save and categorize content based on your preferences.
+
+Gemini Enterprise Agent Platform is our open and comprehensive platform that empowers businesses to rapidly build, scale, govern, and optimize enterprise-grade agents grounded in your enterprise data. It provides the full-stack foundation and extensive developer choice you need to transform your applications and workflows into powerful, reliable agentic systems at global scale.
+
+API quickstart
+Get started in Agent Studio
+Get an API key
+
+Everything you need to build production-ready agents
+Build
+
+-
+
+Build with Agent Platform
+
+Learn about the different tools and services you can use to build agents with Agent Platform.
+
+-
+
+The Agent Development Kit (ADK) is a modular, model-agnostic framework designed to make building and deploying complex AI agents feel just like standard software development.
+
+-
+
+Explore Google's library of pre-built agents.
+
+-
+
+Low-code canvas for designing complex multi-agent reasoning loops.
+
+-
+
+Skill Registry serves as a secure, private, and low-latency repository for managing and discovering agent skills.
+
+-
+
+RAG Engine helps you securely connect your private data to LLMs, reducing hallucinations and improving answer accuracy by providing the model with relevant, context-rich information.
+
+-
+
+Vector Search is an AI-native search engine that combines storage and retrieval into one scalable, auto-tuned platform, simplifying how you store, search, and manage your data for AI applications.
+
+-
+
+A config-driven, REST-first API for building autonomous agents inside a fully managed sandbox.
+
+Scale
+
+-
+
+Deploy agents on Agent Engine using Python SDK, source files, or container images.
+
+-
+
+Manage and update deployed agents, including scaling and resource allocation.
+
+-
+
+Interact with deployed agents using the API or SDK.
+
+-
+
+Manage conversational sessions and state for multi-turn interactions.
+
+-
+
+Agent Platform Memory Bank
+
+Store and retrieve long-term memories for agents to maintain context.
+
+-
+
+Configure and initialize the Memory Bank for your agents.
+
+-
+
+Extract and save memories from agent interactions.
+
+-
+
+Retrieve stored memories to provide context to agent executions.
+
+Govern
+
+-
+
+Centralized gateway for routing, securing, and monitoring agent traffic.
+
+-
+
+Configure policies to ensure safe and compliant agent behavior.
+
+-
+
+Monitor and filter agent inputs and outputs for safety and security.
+
+-
+
+Manage access control and permissions for agents using Google Cloud IAM.
+
+-
+
+Securely share agents across projects or organizations.
+
+Optimize
+
+-
+
+Learn about evaluation concepts and how to assess agent performance.
+
+-
+
+Monitor agent health, latency, and resource usage.
+
+-
+
+Debug complex reasoning loops and tool calls with detailed execution traces.
+
+-
+
+Visualize agent architectures and dependency graphs.
+
+-
+
+Run evaluations on static datasets to measure quality and latency.
+
+-
+
+Simulate user interactions and evaluate agent behavior against custom criteria.
+
+-
+
+Continuously monitor and evaluate agent performance in production environments.
+
+-
+
+Auto-tune and optimize prompts to improve agent response quality and efficiency.
+
+Built for developers, designed for enterprise
+
+-
+
+Advanced reasoning-first models optimized for complex agentic workflows and coding. Features Gemini 3.1 Pro and Gemini 3 Flash.
+
+-
+
+High-quality video generation models that create cinematic video from text or image prompts. Features Veo 3.1.
+
+-
+
+Generate full-length music tracks and audio clips from simple text and image prompts. Features Lyria 3.
+
+-
+
+Access curated third-party models offered as managed APIs. Includes Claude, Grok, and Mistral.
+
+-
+
+Choose from a variety of open weight models and select the best serving option. Includes Llama, DeepSeek, Mistral, and Qwen.
+
+Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License, and code samples are licensed under the Apache 2.0 License. For details, see the Google Developers Site Policies. Java is a registered trademark of Oracle and/or its affiliates.
+Last updated 2026-11-02 UTC.
+
+[[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Hard to understand","hardToUnderstand","thumb-down"],["Incorrect information or sample code","incorrectInformationOrSampleCode","thumb-down"],["Missing the information/samples I need","missingTheInformationSamplesINeed","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-11-02 UTC."],[],[]]

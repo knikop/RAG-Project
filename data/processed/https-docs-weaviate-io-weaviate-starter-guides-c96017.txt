@@ -1,0 +1,12 @@
+Starter guides
+This section helps you to get started with Weaviate.
+Find the right Weaviate deployment option (Cloud, Docker, K8s, Embedded) for your needs.
+Learn how to define collection settings, properties, and data schema effectively.
+Learn why multi-tenancy helps when scaling beyond many collections.
+Perform generative search (RAG) by augmenting LLM prompts with search results.
+How Weaviate indexes data for fast search and filtering, and choosing index settings.
+Balance search speed, recall, and cost with compression and other features.
+Other guides and tutorials
+Instructions on how to use most Weaviate features.
+Step-by-step guides and practical examples.
+Jupyter Notebooks that showcase various use cases and functionalities.

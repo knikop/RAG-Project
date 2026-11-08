@@ -2,14 +2,28 @@
 # Lines starting with # are ignored. Example:
 # https://en.wikipedia.org/wiki/Retrieval-augmented_generation | Retrieval-augmented generation (Wikipedia)
 
+# ==============================================================================
+# Google Cloud Vertex AI, Agent Platform & Architecture Infrastructure
+# ==============================================================================
 https://cloud.google.com/use-cases/retrieval-augmented-generation | What is Retrieval-Augmented Generation (RAG)?
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview | RAG Engine on Gemini Enterprise Agent Platform overview
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-quickstart | RAG quickstart | Gemini Enterprise Agent Platform
-https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/rag-api | RAG Engine API | Gemini Enterprise Agent Platform
-https://docs.cloud.google.com/generative-ai-app-builder/docs/builder-apis | Vertex AI APIs for building search and RAG experiences
-https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api | Text embeddings API | Gemini Enterprise Agent Platform
-https://docs.cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings | Get text embeddings | Gemini Enterprise Agent Platform
 https://cloud.google.com/blog/products/ai-machine-learning/introducing-vertex-ai-rag-engine | Vertex AI RAG Engine: Build & deploy RAG implementations
+https://cloud.google.com/vertex-ai/docs/generative-ai/learn/overview | Generative AI beginner's guide | Gemini Enterprise Agent Platform
+https://cloud.google.com/vertex-ai/docs/generative-ai/embeddings/get-text-embeddings | Get text embeddings | Gemini Enterprise Agent Platform
+https://cloud.google.com/vertex-ai/docs/generative-ai/model-reference/text-embeddings-api | Text embeddings API | Gemini Enterprise Agent Platform
+https://cloud.google.com/vertex-ai/docs/vector-search/overview | Vector Search | Gemini Enterprise Agent Platform | Google Cloud
+https://cloud.google.com/vertex-ai/docs/vector-search/setup | Before you begin | Gemini Enterprise Agent Platform | Google Cloud
+https://cloud.google.com/vertex-ai/docs/vector-search/about-hybrid-search | About hybrid search | Gemini Enterprise Agent Platform | Google Cloud
+https://cloud.google.com/vertex-ai/docs/vector-search/filtering | Filter vector matches | Gemini Enterprise Agent Platform | Google Cloud
+https://cloud.google.com/vertex-ai/docs/vector-search/query-index-public-endpoint | Query public index to get nearest neighbors | Gemini Enterprise Agent Platform
+https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search | RAG infrastructure for generative AI using Agent Platform
+https://docs.cloud.google.com/architecture/rag-genai-gemini-enterprise-vertexai | RAG infrastructure for generative AI using Gemini Enterprise
+https://docs.cloud.google.com/gemini-enterprise-agent-platform | RAG Engine on Gemini Enterprise Agent Platform overview
+https://docs.cloud.google.com/generative-ai-app-builder | Vertex AI APIs for building search and RAG experiences
+
+
+# ==============================================================================
+# Langfuse AI Engineering Platform
+# ==============================================================================
 https://langfuse.com/docs | Open Source AI Engineering Platform - Langfuse
 https://langfuse.com/docs/observability/get-started | Get Started with LLM Tracing - Langfuse
 https://langfuse.com/guides | Guides - Langfuse
@@ -17,10 +31,63 @@ https://langfuse.com/docs/observability | LLM Observability & Application Tracin
 https://langfuse.com/docs/evaluation | Evaluation of LLM Applications - Langfuse
 https://langfuse.com/docs/prompt-management | Open Source Prompt Management - Langfuse
 https://langfuse.com/docs/api-and-data-platform | Open Source LLM API & Data Platform - Langfuse
+
+# ==============================================================================
+# Chroma Vector Database Infrastructure
+# ==============================================================================
 https://docs.trychroma.com/docs/overview/introduction | Introduction - Chroma Docs
 https://docs.trychroma.com/docs/overview/getting-started | Getting Started - Chroma Docs
-https://docs.trychroma.com/reference/python/collection | Collection - Chroma Docs
-https://www.trychroma.com/llms.txt | Chroma
+https://trychroma.com | Collection - Chroma Docs
 https://github.com/chroma-core/chroma | GitHub - chroma-core/chroma: Search infrastructure for AI
-https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search | RAG infrastructure for generative AI using Agent Platform
-https://docs.cloud.google.com/architecture/rag-genai-gemini-enterprise-vertexai | RAG infrastructure for generative AI using Gemini Enterprise
+
+# ==============================================================================
+# LangChain Framework Ecosystem
+# ==============================================================================
+https://python.langchain.com/docs/concepts/rag | LangChain overview - Docs by LangChain
+https://python.langchain.com/docs/tutorials/rag | Retrieval Augmented Generation (RAG) with Deep Agents - Docs by LangChain
+https://python.langchain.com/docs/integrations/vectorstores/chroma | Chroma integration - Docs by LangChain
+https://python.langchain.com/docs/integrations/chat/google_generative_ai | ChatGoogleGenerativeAI integration - Docs by LangChain
+https://python.langchain.com/docs/integrations/text_embedding/google_generative_ai | GoogleGenerativeAIEmbeddings integration - Docs by LangChain
+
+# ==============================================================================
+# LlamaIndex Context Framework
+# ==============================================================================
+https://docs.llamaindex.ai/en/stable/getting_started/concepts | High-Level Concepts
+https://llamaindex.ai | Loading Data
+https://docs.llamaindex.ai/en/stable/module_guides/indexing | Indexing
+https://docs.llamaindex.ai/en/stable/module_guides/querying | Querying
+https://docs.llamaindex.ai/en/stable/module_guides/storing | Storing
+https://docs.llamaindex.ai/en/stable/module_guides/evaluating | Evaluating
+https://docs.llamaindex.ai/en/stable/examples | Examples
+https://docs.llamaindex.ai/en/stable/understanding/rag | Introduction to RAG
+
+# ==============================================================================
+# Pinecone Managed Vector Database
+# ==============================================================================
+https://docs.pinecone.io/guides/get-started/overview | Pinecone Database - Pinecone Docs
+https://docs.pinecone.io/guides/index-data/indexing-overview | Index data overview - Pinecone Docs
+https://docs.pinecone.io/guides/data/upsert-data | Upsert data - Pinecone Docs
+https://docs.pinecone.io/guides/search/semantic-search | Semantic search - Pinecone Docs
+https://docs.pinecone.io/guides/search/filter-by-metadata | Filter by metadata - Pinecone Docs
+https://docs.pinecone.io/guides/search/hybrid-search | Hybrid search overview - Pinecone Docs
+https://docs.pinecone.io/guides/search/rerank-results | Rerank results - Pinecone Docs
+https://docs.pinecone.io/guides/indexes/create-an-index | Create an index - Pinecone Docs
+https://docs.pinecone.io/guides/data/import-data | Import data - Pinecone Docs
+
+# ==============================================================================
+# Weaviate Architecture Ecosystem
+# ==============================================================================
+https://docs.weaviate.io/weaviate/introduction | Weaviate Database | Weaviate Documentation
+https://docs.weaviate.io/weaviate/concepts/search | Search | Weaviate Documentation
+https://weaviate.io | Vector Indexing | Weaviate Documentation
+https://docs.weaviate.io/weaviate/concepts/modules | Modules | Weaviate Documentation
+https://docs.weaviate.io/weaviate/starter-guides | Starter guides | Weaviate Documentation
+https://docs.weaviate.io/weaviate/manage-data/import | Batch import | Weaviate Documentation
+https://docs.weaviate.io/weaviate/search/basics | Search patterns and basics | Weaviate Documentation
+https://docs.weaviate.io/weaviate/search/filters | Filters | Weaviate Documentation
+https://docs.weaviate.io/weaviate/tutorials | Tutorials | Weaviate Documentation
+
+# ==============================================================================
+# Microsoft Azure Architecture & AI Search
+# ==============================================================================
+https://learn.microsoft.com/en-us/azure/search/vector-search-overview | Vector Search Overview - Azure AI Search
