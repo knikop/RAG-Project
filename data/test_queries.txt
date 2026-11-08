@@ -1,0 +1,12 @@
+What is retrieval-augmented generation and how does it reduce hallucinations?
+What does Vertex AI RAG Engine do and when would I use it?
+What task types can I set when generating text embeddings on Vertex AI?
+How does hybrid search combine dense and sparse embeddings?
+How can I filter vector search results by metadata?
+What information does Langfuse tracing capture for an LLM application?
+How can I evaluate the quality of LLM outputs with Langfuse?
+How do I create a collection and add documents in Chroma?
+What are the main stages of building a RAG application in LlamaIndex?
+How do I upsert vectors into a Pinecone index?
+What is reranking and why does it improve search results?
+How does Azure AI Search support vector search?
