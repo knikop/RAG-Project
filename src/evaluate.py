@@ -26,9 +26,11 @@ Comparing configurations (good for the report):
   INDEX_DIR=index_300 python -m src.evaluate full --k 5
 """
 import argparse
+import asyncio
 import json
 import re
 import statistics
+import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -164,6 +166,16 @@ JUDGE_SCHEMA = {
                  "correctness", "correctness_reason"],
 }
 
+GEMINI_TIMEOUT_MS = 90_000  # a stalled Gemini call fails after 90 s instead of hanging forever
+
+
+def gemini_client():
+    """Gemini client with a request timeout (the SDK default is to wait forever)."""
+    from google import genai
+    from google.genai import types
+    return genai.Client(http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS))
+
+
 _judge_client = None
 
 
@@ -173,8 +185,7 @@ def judge(question: str, answer: str, contexts: list[str], reference: str,
     from google.genai import types
     if client is None:
         if _judge_client is None:
-            from google import genai
-            _judge_client = genai.Client()
+            _judge_client = gemini_client()
         client = _judge_client
     ctx = "\n\n".join(f"[{i}] {c}" for i, c in enumerate(contexts, 1)) or "(none)"
     prompt = (f"QUESTION:\n{question}\n\nCONTEXT:\n{ctx}\n\nANSWER:\n{answer}\n\n"
@@ -205,10 +216,37 @@ def _field(item, name):
     return item[name] if isinstance(item, dict) else getattr(item, name)
 
 
-def make_task(rag, k: int):
+class Progress:
+    """Prints one line per finished step so long runs never look frozen."""
+
+    def __init__(self, total: int):
+        self.total, self.answered, self.judged = total, 0, 0
+        self.t0, self.lock = time.perf_counter(), threading.Lock()
+
+    def log(self, kind: str, qid: str, detail: str):
+        with self.lock:
+            if kind == "answered":
+                self.answered += 1
+                n = self.answered
+            else:
+                self.judged += 1
+                n = self.judged
+            print(f"  [{n:>2}/{self.total}] {kind:<8} {qid:<6} {detail}  "
+                  f"({time.perf_counter() - self.t0:.0f}s elapsed)", flush=True)
+
+
+def _item_id(item):
+    meta = _field(item, "metadata") or {}
+    return meta.get("id", "?") if isinstance(meta, dict) else "?"
+
+
+def make_task(rag, k: int, progress: Progress | None = None):
     def task(*, item, **kwargs):
         question = _field(item, "input")["question"]
+        t0 = time.perf_counter()
         r = rag.answer(question, top_k=k, tags=["eval", f"k{k}"], trace_name=None)
+        if progress:
+            progress.log("answered", _item_id(item), f"in {time.perf_counter() - t0:.1f}s")
         return {"answer": r["answer"],
                 "retrieved_doc_ids": [s["doc_id"] for s in r["sources"]],
                 "contexts": r.pop("_contexts"),
@@ -217,7 +255,7 @@ def make_task(rag, k: int):
     return task
 
 
-def make_evaluators(k: int):
+def make_evaluators(k: int, progress: Progress | None = None):
     from langfuse import Evaluation
 
     def retrieval_eval(*, input, output, expected_output, metadata, **kwargs):
@@ -229,8 +267,14 @@ def make_evaluators(k: int):
                 Evaluation(name="recall", value=round(m["recall"], 3))]
 
     def judge_eval(*, input, output, expected_output, metadata, **kwargs):
+        t0 = time.perf_counter()
         j = judge(input["question"], output["answer"], output["contexts"],
                   expected_output.get("reference_answer", ""))
+        if progress:
+            scores = " ".join(f"{n[:4]}={j.get(n)}" for n in
+                              ("faithfulness", "relevance", "correctness")) if j else "FAILED"
+            qid = metadata.get("id", "?") if isinstance(metadata, dict) else "?"
+            progress.log("judged", qid, f"{scores} in {time.perf_counter() - t0:.1f}s")
         return [Evaluation(name=n, value=j[n], comment=j.get(f"{n}_reason"))
                 for n in ("faithfulness", "relevance", "correctness") if j.get(n) is not None]
 
@@ -238,6 +282,15 @@ def make_evaluators(k: int):
         return Evaluation(name="latency_ms", value=output["latency_ms"])
 
     return [retrieval_eval, judge_eval, latency_eval]
+
+
+def in_thread(fn):
+    """Langfuse runs plain (sync) functions directly on its event loop, one at a time.
+    Wrapping them as async + thread lets --concurrency questions run in parallel
+    (the tracing context is copied into the thread, so traces still nest correctly)."""
+    async def wrapper(**kwargs):
+        return await asyncio.to_thread(fn, **kwargs)
+    return wrapper
 
 
 METRICS = ["hit_rate", "mrr", "recall", "faithfulness", "relevance", "correctness", "latency_ms"]
@@ -293,7 +346,6 @@ def run_local(items, task, evaluators, concurrency):
             res = ev(input=lf_item["input"], output=out,
                      expected_output=lf_item["expected_output"], metadata=lf_item["metadata"])
             evs.extend(res if isinstance(res, list) else [res])
-        print(f"  ✓ {lf_item['metadata']['id']}")
         return R(lf_item, out, evs)
 
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
@@ -303,7 +355,9 @@ def run_local(items, task, evaluators, concurrency):
 def run_full(args):
     from src.rag import RAGPipeline
     items = load_test_set(limit=args.limit)
-    rag = RAGPipeline()
+    rag = RAGPipeline(client=gemini_client())
+    if hasattr(rag.retriever.embedder, "client"):  # same timeout for query embeddings
+        rag.retriever.embedder.client = gemini_client()
     use_langfuse = LANGFUSE_ENABLED and not args.local
     if not use_langfuse:
         print("Running locally (no Langfuse)" + ("" if LANGFUSE_ENABLED else
@@ -317,15 +371,19 @@ def run_full(args):
         if len(args.k) > 1 and args.run_name:
             run_name = f"{args.run_name}-k{k}"
         print(f"\n=== Run {run_name}: {len(items)} questions, top_k={k} ===")
-        task, evaluators = make_task(rag, k), make_evaluators(k)
+        print(f"Each question: answer with {rag.model}, then grade with {JUDGE_MODEL}. "
+              f"{args.concurrency} at a time.", flush=True)
+        progress = Progress(len(items))
+        task, evaluators = make_task(rag, k, progress), make_evaluators(k, progress)
         meta = {"top_k": str(k), "model": rag.model, "judge": JUDGE_MODEL,
                 "embedder": info["embedder"], "chunk_size_words": str(info["chunk_size_words"]),
                 "index_dir": INDEX_DIR.name}
 
         experiment_url = None
         if use_langfuse:
-            exp_kwargs = dict(name="rag-eval", run_name=run_name, task=task,
-                              evaluators=evaluators, run_evaluators=[run_evaluators_avg],
+            exp_kwargs = dict(name="rag-eval", run_name=run_name, task=in_thread(task),
+                              evaluators=[in_thread(e) for e in evaluators],
+                              run_evaluators=[run_evaluators_avg],
                               max_concurrency=args.concurrency, metadata=meta,
                               description=f"top_k={k}, model={rag.model}")
             if args.limit:  # quick test on a subset: don't touch the stored dataset
