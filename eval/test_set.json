@@ -1,0 +1,107 @@
+[
+  {
+    "id": "t001",
+    "question": "What is retrieval-augmented generation and how does it reduce hallucinations?",
+    "expected_doc_ids": ["https-cloud-google-com-use-cases-retrieval-augment-fe7b1f", "https-docs-llamaindex-ai-en-stable-understanding-r-113509"],
+    "reference_answer": "RAG combines an information-retrieval step (search over a knowledge base or database) with a generative LLM: relevant passages are retrieved and given to the model as context, so its answers are grounded in that data, including private or recent data it was not trained on, instead of relying only on training data. This grounding reduces hallucinations.",
+    "category": "concept"
+  },
+  {
+    "id": "t002",
+    "question": "What does Vertex AI RAG Engine do and when would I use it?",
+    "expected_doc_ids": ["https-cloud-google-com-blog-products-ai-machine-le-92f860", "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1"],
+    "reference_answer": "Vertex AI RAG Engine is a managed Google Cloud service for building and deploying RAG pipelines. It handles ingesting data through connectors (such as Cloud Storage, Google Drive, Jira, Slack or local files), indexing and retrieval, and can use Vertex AI Search or a vector database as the retriever. You use it to ground Gemini answers in your own data without building the whole pipeline yourself.",
+    "category": "concept"
+  },
+  {
+    "id": "t003",
+    "question": "What task types can I set when generating text embeddings on Vertex AI?",
+    "expected_doc_ids": ["https-cloud-google-com-vertex-ai-docs-generative-a-11c043", "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d"],
+    "reference_answer": "Task types include RETRIEVAL_QUERY (the text is a search query), RETRIEVAL_DOCUMENT (the text is a document to be retrieved), SEMANTIC_SIMILARITY, CLASSIFICATION and CLUSTERING, plus QUESTION_ANSWERING, FACT_VERIFICATION and CODE_RETRIEVAL_QUERY. Use RETRIEVAL_QUERY for queries and RETRIEVAL_DOCUMENT for the documents.",
+    "category": "factual"
+  },
+  {
+    "id": "t004",
+    "question": "How does hybrid search combine dense and sparse embeddings?",
+    "expected_doc_ids": ["https-cloud-google-com-vertex-ai-docs-vector-searc-931fee", "https-docs-pinecone-io-guides-search-hybrid-search-fc3ebe"],
+    "reference_answer": "Hybrid search runs a keyword (token-based) search using sparse embeddings, which weight how often important words appear, alongside a semantic search using dense embeddings, which match meaning. The two ranked result lists are then merged, for example with Reciprocal Rank Fusion (RRF), so results match both exact terms and meaning.",
+    "category": "concept"
+  },
+  {
+    "id": "t005",
+    "question": "How can I filter vector search results by metadata?",
+    "expected_doc_ids": ["https-docs-pinecone-io-guides-search-filter-by-met-c25e39", "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e", "https-docs-weaviate-io-weaviate-search-filters-4bb5e7"],
+    "reference_answer": "Store metadata (key-value fields) with each vector, then add a filter expression to the query so only matching vectors are searched. Examples: Pinecone metadata filters, Vertex AI Vector Search namespace 'restricts' (Boolean allow/deny rules on each vector), and Weaviate property filters.",
+    "category": "how-to"
+  },
+  {
+    "id": "t006",
+    "question": "What information does Langfuse tracing capture for an LLM application?",
+    "expected_doc_ids": ["https-langfuse-com-docs-observability-5b51aa", "https-langfuse-com-docs-observability-get-started-12f149"],
+    "reference_answer": "A trace records one request end to end as nested observations: LLM calls, retrieval steps, tool calls and custom logic, each with its inputs, outputs, timing and metadata (and for model calls, the model, token usage and cost). This supports debugging, performance optimization and quality monitoring.",
+    "category": "concept"
+  },
+  {
+    "id": "t007",
+    "question": "How can I evaluate the quality of LLM outputs with Langfuse?",
+    "expected_doc_ids": ["https-langfuse-com-docs-evaluation-4720d8"],
+    "reference_answer": "Langfuse evals give a repeatable check of application behaviour: you score live production traces (for example with LLM-as-a-judge evaluators, user feedback or manual annotation), turn interesting examples into datasets, and run experiments on those datasets to compare versions and catch regressions before shipping.",
+    "category": "how-to"
+  },
+  {
+    "id": "t008",
+    "question": "How do I create a collection and add documents in Chroma?",
+    "expected_doc_ids": ["https-docs-trychroma-com-docs-overview-getting-sta-998ac5"],
+    "reference_answer": "Install chromadb, create a client, create a collection with a name (client.create_collection or get_or_create_collection), then call collection.add with ids and documents. Chroma embeds the documents automatically, and collection.query(query_texts=[...], n_results=...) returns the most similar results.",
+    "category": "how-to"
+  },
+  {
+    "id": "t009",
+    "question": "What are the main stages of building a RAG application in LlamaIndex?",
+    "expected_doc_ids": ["https-docs-llamaindex-ai-en-stable-understanding-r-113509", "https-docs-llamaindex-ai-en-stable-getting-started-11125c"],
+    "reference_answer": "The stages are loading (getting data from its source into Documents and Nodes), indexing (creating vector embeddings and other structures for retrieval), storing (persisting the index), querying (retrieving relevant context and generating a response) and evaluation (measuring how accurate and fast the responses are).",
+    "category": "concept"
+  },
+  {
+    "id": "t010",
+    "question": "How do I upsert vectors into a Pinecone index?",
+    "expected_doc_ids": ["https-docs-pinecone-io-guides-data-upsert-data-e3eeb3"],
+    "reference_answer": "Use the upsert operation to write records into a namespace of the index. Each record has an ID, the vector values (dense and/or sparse) and optional fields stored as metadata for filtering. If the ID already exists, upserting overwrites the existing record.",
+    "category": "how-to"
+  },
+  {
+    "id": "t011",
+    "question": "What is reranking and why does it improve search results?",
+    "expected_doc_ids": ["https-docs-pinecone-io-guides-search-rerank-result-386dc1"],
+    "reference_answer": "Reranking is the second stage of two-stage retrieval: you first query the index for a set of candidate results, then send the query and those results to a reranking model that scores each by semantic relevance to the query and reorders them. It improves quality because a more precise model ranks a small candidate set.",
+    "category": "concept"
+  },
+  {
+    "id": "t012",
+    "question": "How does Azure AI Search support vector search?",
+    "expected_doc_ids": ["https-learn-microsoft-com-en-us-azure-search-vecto-2908f4"],
+    "reference_answer": "Azure AI Search stores vector fields in a search index and runs similarity queries over them. It supports filtered vector search (a vector query plus a filter expression), multilingual scenarios, and hybrid search that runs vector and keyword queries together. Vector search is available in all regions and tiers at no extra charge, though generating embeddings may cost extra.",
+    "category": "factual"
+  },
+  {
+    "id": "u001",
+    "question": "What is the default distance metric in Qdrant?",
+    "expected_doc_ids": [],
+    "reference_answer": "The documents do not contain this information.",
+    "category": "unanswerable"
+  },
+  {
+    "id": "u002",
+    "question": "How do I fine-tune a Llama 3 model with LoRA?",
+    "expected_doc_ids": [],
+    "reference_answer": "The documents do not contain this information.",
+    "category": "unanswerable"
+  },
+  {
+    "id": "u003",
+    "question": "How much does Milvus cloud hosting cost per month?",
+    "expected_doc_ids": [],
+    "reference_answer": "The documents do not contain this information.",
+    "category": "unanswerable"
+  }
+]
