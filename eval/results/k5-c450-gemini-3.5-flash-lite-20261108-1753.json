@@ -1,0 +1,112 @@
+{
+  "type": "full",
+  "config": {
+    "top_k": "5",
+    "model": "gemini-3.5-flash-lite",
+    "judge": "gemini-3.8-flash",
+    "embedder": "gemini:gemini-embedding-2:768",
+    "chunk_size_words": "450",
+    "index_dir": "index"
+  },
+  "summary": {
+    "n": 3,
+    "hit_rate": 1.0,
+    "mrr": 1.0,
+    "recall": 1.0,
+    "faithfulness": 5,
+    "relevance": 5,
+    "correctness": 5,
+    "latency_ms": 1709.233,
+    "tokens": 3563,
+    "errors": 0
+  },
+  "langfuse_url": "https://us.cloud.langfuse.com/project/cmvyge1e000l7ad0gz07682q4/experiments/results?baseline=8c149f17d7484cf2",
+  "questions": [
+    {
+      "id": "t001",
+      "question": "What is retrieval-augmented generation and how does it reduce hallucinations?",
+      "answer": "Retrieval-Augmented Generation (RAG) is an AI framework that combines the strengths of traditional information retrieval systems (such as search tools and databases) with the generative capabilities of large language models (LLMs) [1]. \n\nRAG reduces generative AI hallucinations by providing relevant \"facts\" as part of the input prompt alongside the user's question, ensuring that the LLM's output is entirely grounded on those retrieved facts [1].",
+      "retrieved_doc_ids": [
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860"
+      ],
+      "expected_doc_ids": [
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1471.1
+      },
+      "judge_comments": {
+        "faithfulness": "Every claim in the answer is directly supported by the context passage [1].",
+        "relevance": "The answer directly and succinctly addresses both parts of the user's question.",
+        "correctness": "The answer fully aligns with the reference answer on what RAG is and how grounding prevents hallucinations."
+      },
+      "trace_id": "a1359113cfe52d096f8978b7ca5ba2a1"
+    },
+    {
+      "id": "t002",
+      "question": "What does Vertex AI RAG Engine do and when would I use it?",
+      "answer": "**What Vertex AI RAG Engine does:**\nVertex AI RAG Engine is a fully managed service that helps you build and deploy retrieval-augmented generation (RAG) implementations using your own data and methods [2]. It solves complex infrastructure challenges such as vector storage, intelligent chunking, optimal retrieval strategies, and precise augmentation, while offering the following capabilities:\n* **Architecture adaptability:** Choose your preferred models (such as Gemini, Llama, or Claude from the Vertex AI Model Garden), vector databases (like Pinecone, Weaviate, or Vertex AI Vector Search), and data sources [2][3].\n* **Customization:** Fine-tune parsing settings (including chunk size and overlap), retrieval options, and generation components to align with your specific use case [3].\n* **Simplified data ingestion and connectors:** Easily connect to various data sources—such as Cloud Storage, Google Drive, Jira, Slack, local files, websites, and BigQuery datasets—using a rapidly growing list of connectors and an intuitive interface [1][2][3].\n* **Native integration:** It integrates natively with the Gemini API as a tool for grounded conversations [3], and can use Vertex AI Search as a retrieval backend [1].\n\n**When you would use it:**\n* When you want to bridge the gap between model demos and real-world production by building trust in enterprise AI outputs [2].\n* When you need to securely connect your private data to Large Language Models (LLMs) to reduce hallucinations and improve answer accuracy with context-rich information [4].\n* When you need a solution for low-to-medium complexity use cases (via DIY capabilities for fast experimentation and proof-of-concept) or robust, low-maintenance search functionalities across diverse use cases [2].",
+      "retrieved_doc_ids": [
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1",
+        "https-docs-cloud-google-com-generative-ai-app-buil-aa38fb"
+      ],
+      "expected_doc_ids": [
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "latency_ms": 2070.4
+      },
+      "judge_comments": {},
+      "trace_id": "66d932f4ca1d47310aed39664a4fb2d2"
+    },
+    {
+      "id": "t003",
+      "question": "What task types can I set when generating text embeddings on Vertex AI?",
+      "answer": "You can set the following task types when generating text embeddings to convey your intended downstream application [1]:\n\n* **RETRIEVAL_QUERY**: Specifies that the input text is a query in a search or retrieval setting [1][2].\n* **RETRIEVAL_DOCUMENT**: Specifies that the input text is a document in a search or retrieval setting [1][2].\n* **SEMANTIC_SIMILARITY**: Specifies that the text is used for Semantic Textual Similarity (STS) [1][2].\n* **CLASSIFICATION**: Specifies that the embedding is used for classification [1][2].\n* **CLUSTERING**: Specifies that the embedding is used for clustering [2].\n* **QUESTION_ANSWERING**: Specifies that the query embedding is used for answering questions (use `RETRIEVAL_DOCUMENT` for the document side) [2].\n* **FACT_VERIFICATION**: Specifies that the query embedding is used for fact verification (use `RETRIEVAL_DOCUMENT` for the document side) [2].\n* **CODE_RETRIEVAL_QUERY**: Specifies that the query embedding is used for code retrieval for Java and Python (use `RETRIEVAL_DOCUMENT` for the document side) [2].\n\nIf the `task_type` parameter is left blank, the default value used is `RETRIEVAL_QUERY` [1].",
+      "retrieved_doc_ids": [
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d"
+      ],
+      "expected_doc_ids": [
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d"
+      ],
+      "scores": {
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "faithfulness": 5,
+        "relevance": 5,
+        "correctness": 5,
+        "latency_ms": 1586.2
+      },
+      "judge_comments": {
+        "faithfulness": "Every listed task type and its description is directly supported by passages [1] and [2].",
+        "relevance": "The response directly answers the question by listing all available task types for text embeddings on Vertex AI.",
+        "correctness": "The answer accurately lists all eight task types and matches the reference answer completely."
+      },
+      "trace_id": "f033aefdb0117d61074354e53d30b786"
+    }
+  ]
+}
