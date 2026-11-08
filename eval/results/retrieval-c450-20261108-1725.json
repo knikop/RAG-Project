@@ -1,0 +1,763 @@
+{
+  "type": "retrieval",
+  "index": {
+    "embedder": "gemini:gemini-embedding-2:768",
+    "dim": 768,
+    "n_chunks": 205,
+    "n_docs": 57,
+    "chunk_size_words": 450,
+    "chunk_overlap_words": 60,
+    "built_at": "2026-11-08T18:22:54+00:00"
+  },
+  "summary": [
+    {
+      "k": 1,
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "recall": 0.694,
+      "n": 12
+    },
+    {
+      "k": 3,
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "recall": 0.847,
+      "n": 12
+    },
+    {
+      "k": 5,
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "recall": 1.0,
+      "n": 12
+    },
+    {
+      "k": 10,
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "recall": 1.0,
+      "n": 12
+    }
+  ],
+  "questions": [
+    {
+      "id": "t001",
+      "question": "What is retrieval-augmented generation and how does it reduce hallucinations?",
+      "expected": [
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509"
+      ],
+      "retrieved": [
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-docs-cloud-google-com-architecture-rag-genai-b1d64f"
+      ],
+      "scores": [
+        0.7708,
+        0.7369,
+        0.701,
+        0.6995,
+        0.6764,
+        0.6736,
+        0.6642,
+        0.6639,
+        0.6531,
+        0.6513
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t002",
+      "question": "What does Vertex AI RAG Engine do and when would I use it?",
+      "expected": [
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1"
+      ],
+      "retrieved": [
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-cloud-google-com-blog-products-ai-machine-le-92f860",
+        "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1",
+        "https-docs-cloud-google-com-generative-ai-app-buil-aa38fb",
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-cloud-google-com-use-cases-retrieval-augment-fe7b1f",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d"
+      ],
+      "scores": [
+        0.8399,
+        0.8272,
+        0.8221,
+        0.7845,
+        0.7565,
+        0.7543,
+        0.7521,
+        0.7455,
+        0.7292,
+        0.7267
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t003",
+      "question": "What task types can I set when generating text embeddings on Vertex AI?",
+      "expected": [
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d"
+      ],
+      "retrieved": [
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-13060b",
+        "https-python-langchain-com-docs-integrations-text--8d389f",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-11c043",
+        "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d",
+        "https-python-langchain-com-docs-integrations-text--8d389f"
+      ],
+      "scores": [
+        0.8027,
+        0.7968,
+        0.7335,
+        0.7205,
+        0.7201,
+        0.7079,
+        0.7079,
+        0.6984,
+        0.6977,
+        0.6961
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t004",
+      "question": "How does hybrid search combine dense and sparse embeddings?",
+      "expected": [
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-docs-pinecone-io-guides-search-hybrid-search-fc3ebe"
+      ],
+      "retrieved": [
+        "https-docs-pinecone-io-guides-search-hybrid-search-fc3ebe",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee"
+      ],
+      "scores": [
+        0.8166,
+        0.7976,
+        0.7906,
+        0.7835,
+        0.7471,
+        0.7415,
+        0.741,
+        0.7386,
+        0.728,
+        0.7187
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t005",
+      "question": "How can I filter vector search results by metadata?",
+      "expected": [
+        "https-docs-pinecone-io-guides-search-filter-by-met-c25e39",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7"
+      ],
+      "retrieved": [
+        "https-docs-pinecone-io-guides-search-filter-by-met-c25e39",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e",
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-e1174e",
+        "https-docs-weaviate-io-weaviate-search-filters-4bb5e7"
+      ],
+      "scores": [
+        0.8138,
+        0.7646,
+        0.7372,
+        0.729,
+        0.7264,
+        0.7143,
+        0.7138,
+        0.7108,
+        0.7086,
+        0.7007
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.3333333333333333
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.6666666666666666
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t006",
+      "question": "What information does Langfuse tracing capture for an LLM application?",
+      "expected": [
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-observability-get-started-12f149"
+      ],
+      "retrieved": [
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-docs-observability-get-started-12f149",
+        "https-langfuse-com-docs-observability-get-started-12f149",
+        "https-langfuse-com-docs-observability-get-started-12f149",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-docs-observability-get-started-12f149",
+        "https-langfuse-com-docs-evaluation-4720d8",
+        "https-langfuse-com-docs-4c494a"
+      ],
+      "scores": [
+        0.8128,
+        0.7919,
+        0.7818,
+        0.7715,
+        0.767,
+        0.7642,
+        0.7572,
+        0.7369,
+        0.7287,
+        0.7255
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t007",
+      "question": "How can I evaluate the quality of LLM outputs with Langfuse?",
+      "expected": [
+        "https-langfuse-com-docs-evaluation-4720d8"
+      ],
+      "retrieved": [
+        "https-langfuse-com-docs-evaluation-4720d8",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-guides-7b7012",
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-docs-observability-5b51aa",
+        "https-langfuse-com-docs-4c494a",
+        "https-docs-llamaindex-ai-en-stable-module-guides-e-39e700",
+        "https-langfuse-com-docs-4c494a"
+      ],
+      "scores": [
+        0.8007,
+        0.785,
+        0.7728,
+        0.755,
+        0.7399,
+        0.7368,
+        0.718,
+        0.717,
+        0.7108,
+        0.6969
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t008",
+      "question": "How do I create a collection and add documents in Chroma?",
+      "expected": [
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5"
+      ],
+      "retrieved": [
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-python-langchain-com-docs-integrations-vecto-030a04"
+      ],
+      "scores": [
+        0.7928,
+        0.7885,
+        0.7693,
+        0.7675,
+        0.7664,
+        0.7662,
+        0.766,
+        0.7648,
+        0.7541,
+        0.7453
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t009",
+      "question": "What are the main stages of building a RAG application in LlamaIndex?",
+      "expected": [
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-llamaindex-ai-en-stable-getting-started-11125c"
+      ],
+      "retrieved": [
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-llamaindex-ai-en-stable-module-guides-i-395533",
+        "https-docs-llamaindex-ai-en-stable-getting-started-11125c",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d",
+        "https-docs-llamaindex-ai-en-stable-getting-started-11125c",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d",
+        "https-docs-llamaindex-ai-en-stable-module-guides-e-39e700",
+        "https-docs-llamaindex-ai-en-stable-examples-74f2f6",
+        "https-docs-llamaindex-ai-en-stable-module-guides-s-62f819"
+      ],
+      "scores": [
+        0.8272,
+        0.8255,
+        0.7824,
+        0.7758,
+        0.7507,
+        0.7472,
+        0.7216,
+        0.7195,
+        0.7181,
+        0.7178
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 0.5
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t010",
+      "question": "How do I upsert vectors into a Pinecone index?",
+      "expected": [
+        "https-docs-pinecone-io-guides-data-upsert-data-e3eeb3"
+      ],
+      "retrieved": [
+        "https-docs-pinecone-io-guides-data-upsert-data-e3eeb3",
+        "https-docs-pinecone-io-guides-data-upsert-data-e3eeb3",
+        "https-docs-pinecone-io-guides-index-data-indexing--1ad8e1",
+        "https-docs-pinecone-io-guides-index-data-indexing--1ad8e1",
+        "https-docs-pinecone-io-guides-get-started-overview-6d0cdc",
+        "https-docs-pinecone-io-guides-data-import-data-e95762",
+        "https-docs-pinecone-io-guides-search-semantic-sear-fd9c5a",
+        "https-docs-pinecone-io-guides-index-data-indexing--1ad8e1",
+        "https-docs-pinecone-io-guides-search-semantic-sear-fd9c5a",
+        "https-docs-pinecone-io-guides-indexes-create-an-in-2ee61f"
+      ],
+      "scores": [
+        0.7981,
+        0.783,
+        0.7197,
+        0.7044,
+        0.6977,
+        0.6883,
+        0.685,
+        0.6742,
+        0.6632,
+        0.6611
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t011",
+      "question": "What is reranking and why does it improve search results?",
+      "expected": [
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1"
+      ],
+      "retrieved": [
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-weaviate-io-weaviate-concepts-search-ba366f",
+        "https-docs-weaviate-io-weaviate-concepts-search-ba366f",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1",
+        "https-docs-pinecone-io-guides-search-rerank-result-386dc1"
+      ],
+      "scores": [
+        0.7965,
+        0.7384,
+        0.7351,
+        0.7249,
+        0.7225,
+        0.7191,
+        0.7184,
+        0.7155,
+        0.7145,
+        0.7135
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "t012",
+      "question": "How does Azure AI Search support vector search?",
+      "expected": [
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4"
+      ],
+      "retrieved": [
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-learn-microsoft-com-en-us-azure-search-vecto-2908f4",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-931fee",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d"
+      ],
+      "scores": [
+        0.8219,
+        0.8213,
+        0.8019,
+        0.7353,
+        0.7185,
+        0.7151,
+        0.7062,
+        0.7052,
+        0.6985,
+        0.6975
+      ],
+      "k1": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k3": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k5": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      },
+      "k10": {
+        "hit": 1.0,
+        "rr": 1.0,
+        "recall": 1.0
+      }
+    },
+    {
+      "id": "u001",
+      "question": "What is the default distance metric in Qdrant?",
+      "expected": [],
+      "retrieved": [
+        "https-docs-pinecone-io-guides-search-semantic-sear-fd9c5a",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-docs-weaviate-io-weaviate-introduction-d40273",
+        "https-docs-weaviate-io-weaviate-search-basics-57ef91",
+        "https-docs-pinecone-io-guides-search-hybrid-search-fc3ebe",
+        "https-docs-pinecone-io-guides-get-started-overview-6d0cdc",
+        "https-docs-weaviate-io-weaviate-search-basics-57ef91"
+      ],
+      "scores": [
+        0.6599,
+        0.6483,
+        0.6479,
+        0.6419,
+        0.6396,
+        0.6386,
+        0.6369,
+        0.6342,
+        0.6333,
+        0.633
+      ],
+      "k1": null,
+      "k3": null,
+      "k5": null,
+      "k10": null
+    },
+    {
+      "id": "u002",
+      "question": "How do I fine-tune a Llama 3 model with LoRA?",
+      "expected": [],
+      "retrieved": [
+        "https-docs-llamaindex-ai-en-stable-understanding-r-113509",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-python-langchain-com-docs-tutorials-rag-ef5f6d",
+        "https-python-langchain-com-docs-concepts-rag-b9092e",
+        "https-docs-llamaindex-ai-en-stable-examples-74f2f6",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-langfuse-com-docs-4c494a",
+        "https-langfuse-com-docs-observability-get-started-12f149"
+      ],
+      "scores": [
+        0.6114,
+        0.5916,
+        0.59,
+        0.5893,
+        0.5876,
+        0.5859,
+        0.5843,
+        0.5831,
+        0.5829,
+        0.5821
+      ],
+      "k1": null,
+      "k3": null,
+      "k5": null,
+      "k10": null
+    },
+    {
+      "id": "u003",
+      "question": "How much does Milvus cloud hosting cost per month?",
+      "expected": [],
+      "retrieved": [
+        "https-cloud-google-com-vertex-ai-docs-vector-searc-7a3c9d",
+        "https-weaviate-io-298d7e",
+        "https-docs-weaviate-io-weaviate-introduction-d40273",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-docs-trychroma-com-docs-overview-getting-sta-998ac5",
+        "https-trychroma-com-66c89a",
+        "https-docs-pinecone-io-guides-get-started-overview-6d0cdc",
+        "https-github-com-chroma-core-chroma-e1aa20",
+        "https-docs-cloud-google-com-architecture-gen-ai-ra-804c1b",
+        "https-docs-weaviate-io-weaviate-introduction-d40273"
+      ],
+      "scores": [
+        0.6368,
+        0.6328,
+        0.6288,
+        0.622,
+        0.6201,
+        0.6196,
+        0.6116,
+        0.6088,
+        0.6051,
+        0.6035
+      ],
+      "k1": null,
+      "k3": null,
+      "k5": null,
+      "k10": null
+    }
+  ]
+}
