@@ -10,14 +10,13 @@
     "id": "t002",
     "question": "What does Vertex AI RAG Engine do and when would I use it?",
     "expected_doc_ids": ["https-cloud-google-com-blog-products-ai-machine-le-92f860", "https-docs-cloud-google-com-gemini-enterprise-agen-7f4ba1"],
-    "reference_answer": "Vertex AI RAG Engine is a managed Google Cloud service for building and deploying RAG pipelines. It handles ingesting data through connectors (such as Cloud Storage, Google Drive, Jira, Slack or local files), indexing and retrieval, and can use Vertex AI Search or a vector database as the retriever. You use it to ground Gemini answers in your own data without building the whole pipeline yourself.",
-    "category": "concept"
+    "reference_answer": "Vertex AI RAG Engine is a fully managed service for building and deploying RAG implementations with your own data. It handles vector storage, chunking, retrieval and augmentation, connects to data sources such as Cloud Storage, Google Drive, Jira, Slack or local files, and works with your choice of retriever (Pinecone, Weaviate, Vertex AI Vector Search or Vertex AI Search) or manages vector storage for you. It suits fast experimentation, proofs of concept and RAG applications that need customizable components.",    "category": "concept"
   },
   {
     "id": "t003",
     "question": "What task types can I set when generating text embeddings on Vertex AI?",
     "expected_doc_ids": ["https-cloud-google-com-vertex-ai-docs-generative-a-11c043", "https-cloud-google-com-vertex-ai-docs-generative-a-75ab0d"],
-    "reference_answer": "Task types include RETRIEVAL_QUERY (the text is a search query), RETRIEVAL_DOCUMENT (the text is a document to be retrieved), SEMANTIC_SIMILARITY, CLASSIFICATION and CLUSTERING, plus QUESTION_ANSWERING, FACT_VERIFICATION and CODE_RETRIEVAL_QUERY. Use RETRIEVAL_QUERY for queries and RETRIEVAL_DOCUMENT for the documents.",
+    "reference_answer": "The task types are RETRIEVAL_QUERY (the text is a search query), RETRIEVAL_DOCUMENT (the text is a document to be retrieved), SEMANTIC_SIMILARITY, CLASSIFICATION, CLUSTERING, QUESTION_ANSWERING, FACT_VERIFICATION and CODE_RETRIEVAL_QUERY. Use RETRIEVAL_QUERY for queries and RETRIEVAL_DOCUMENT for the documents.",
     "category": "factual"
   },
   {
