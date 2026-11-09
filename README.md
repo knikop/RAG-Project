@@ -300,57 +300,61 @@ to the same model that generates the answers. See [Known limitations](#known-lim
 
 ## Phase 6 — Deployment on Google Cloud
 
-### Architecture
+### Deployed resources
 
-```
-                        ┌──────────── Google Cloud (northamerica-northeast1) ────────────┐
- user / grader          │                                                                │
-  curl, browser ──HTTPS──▶  Cloud Run: rag-api  (FastAPI container)                      │
-                        │     │  at startup: download index ◀── Cloud Storage bucket     │
-                        │     │                                  documents/raw/         │
-                        │     │                                  documents/processed/   │
-                        │     │                                  index/                 │
-                        │     │  image pulled from ◀──────────── Artifact Registry       │
-                        │     │  API keys from     ◀──────────── Secret Manager          │
-                        └─────┼──────────────────────────────────────────────────────────┘
-                              ├──▶ Gemini API     (query embedding + answer generation)
-                              └──▶ Langfuse Cloud (traces, scores, evaluations)
-```
+| Resource | Name |
+|---|---|
+| GCP project | `rag-project-513902` (Montreal region, `northamerica-northeast1`) |
+| Cloud Run service | `rag-api` → https://rag-api-830892801688.northamerica-northeast1.run.app |
+| Artifact Registry | `northamerica-northeast1-docker.pkg.dev/rag-project-513902/rag-repo/rag-api` |
+| Cloud Storage | `gs://rag-project-513902-rag-docs` (`documents/processed/`, `index/`) |
+| Secret Manager | `gemini-api-key`, `langfuse-public-key`, `langfuse-secret-key` |
+| Service account | `rag-api-sa@rag-project-513902.iam.gserviceaccount.com` (read-only access to the bucket and the secrets) |
 
-- The **image contains only code.** Documents and the FAISS index live in Cloud
-  Storage, and each new container downloads the index when it starts.
-- Keys come from **Secret Manager**. They are never written into the image or the repo.
-- On Cloud Run the API **flushes Langfuse traces before each response.** Cloud Run
-  pauses the CPU between requests, so traces left in the buffer would arrive late
-  or not at all.
+Cloud Run settings: 1 vCPU, 1 GiB memory, 0–3 instances, 20 concurrent requests per
+instance, 120 s timeout.
 
-### Prerequisites (once per person)
+### How it works
 
-1. Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install), then run:
-   ```powershell
-   gcloud auth login
-   ```
-2. Create a GCP project (or use your course one) and **link billing** to it, in
-   Console → Billing. Set a budget alert while you're there, e.g. $10. This project
-   should cost a few dollars at most, since Cloud Run scales to zero when idle.
-3. Have `.env` filled in, and the index built (`python -m src.ingest`) with **Gemini
-   embeddings**. The container doesn't include the local embedding model.
+- **The image contains only code.** Documents and the FAISS index live in Cloud Storage, and each new container downloads the index when it starts. A new index needs an upload and a redeploy, not a rebuild.
+- **Keys come from Secret Manager** as environment variables. They are never in the image or in Git.
+- **On Cloud Run, the API flushes Langfuse traces before each response returns.** Cloud Run pauses the CPU between requests, so traces left in the buffer could arrive late or not at all.
 
-**Windows note:** PowerShell blocks downloaded scripts by default. Run the scripts
-through `powershell -ExecutionPolicy Bypass -File ...` as shown below, or run
-`Set-ExecutionPolicy -Scope Process Bypass` once in each new terminal.
+### Prerequisites
 
-### Step 1: one-time setup
-
-### Cleaning up (after grading)
+1. **Billing linked** to `rag-project-513902` (Console → Billing), with a budget alert.
+2. **Google Cloud CLI** installed with the Windows installer (keep "bundled Python" ticked), then `gcloud init`, choosing `rag-project-513902`.
+3. **Restart VS Code completely** after installing, so its terminal can find `gcloud`.
+4. **Index built** (`index/` exists) and **`.env` complete**.
 
 ```powershell
-gcloud run services delete rag-api --region northamerica-northeast1
-gcloud artifacts repositories delete rag-repo --location northamerica-northeast1
-gcloud storage rm --recursive gs://YOUR-PROJECT-ID-rag-docs
+conda activate rag
+gcloud config get-value project      # must print rag-project-513902
 ```
 
-Or delete the whole project from Console → IAM & Admin → Settings.
+The Gemini key comes from a different, AI Studio-generated project (`gen-lang-client-…`).
+That's fine: the key works from any project, and the setup script copies it into Secret Manager.
+
+### Deploy
+
+```powershell
+# one-time: APIs, bucket, Artifact Registry repo, secrets (from .env), service account
+powershell -ExecutionPolicy Bypass -File .\deploy\setup_gcp.ps1 -ProjectId rag-project-513902
+
+# every deploy: sync docs + index → Cloud Build → Artifact Registry → Cloud Run → smoke test
+powershell -ExecutionPolicy Bypass -File .\deploy\deploy.ps1 -ProjectId rag-project-513902
+```
+
+The first deploy took about 5 minutes; the image build itself took about 1 minute.
+
+| When you changed… | Run |
+|---|---|
+| code in `src/` | `deploy.ps1 -ProjectId rag-project-513902 -SkipUpload` |
+| documents or the index | `deploy.ps1 -ProjectId rag-project-513902 -SkipBuild` |
+| both | `deploy.ps1 -ProjectId rag-project-513902` |
+
+On macOS/Linux, or in the browser's Cloud Shell, use `bash deploy/setup_gcp.sh rag-project-513902`
+and `bash deploy/deploy.sh rag-project-513902` instead.
 
 ## Design choices
 
