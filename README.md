@@ -194,28 +194,37 @@ Each answer comes back with its sources (marked `cited: true` when the model ref
 them), token usage, and latency split into retrieval and generation.
 
 ---
-## Phase 4 — API
 
-```bash
+## Phase 4 — REST API
+
+Run locally:
+
+```powershell
 uvicorn src.api:app --reload --port 8080
 ```
 
-Open http://localhost:8080/docs to try the endpoints in the browser.
+Then open http://localhost:8080/docs, or call it from a second PowerShell window:
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
-| GET | `/health` | none | status, index size, embedder, model, whether tracing is on |
+| GET | `/health` | none | status, index size, embedder, model, tracing on/off, index source, revision |
 | POST | `/query` | `{"question": "...", "top_k": 5}` | answer, sources, token usage, latency, `trace_id` |
 | POST | `/feedback` | `{"trace_id": "...", "helpful": true}` | stores a `user_feedback` score on that trace in Langfuse |
 
-```bash
-curl http://localhost:8080/health
-curl -X POST http://localhost:8080/query -H "Content-Type: application/json" \
-     -d '{"question": "What is ...?", "top_k": 5}'
+```powershell
+Invoke-RestMethod http://localhost:8080/health
+
+$body = @{ question = "What is reranking?"; top_k = 5 } | ConvertTo-Json
+$r = Invoke-RestMethod http://localhost:8080/query -Method Post -ContentType "application/json" -Body $body
+$r.answer
+$r.sources | Format-Table ref, cited, score, title
+
+$fb = @{ trace_id = $r.trace_id; helpful = $true; comment = "Accurate answer" } | ConvertTo-Json
+Invoke-RestMethod http://localhost:8080/feedback -Method Post -ContentType "application/json" -Body $fb
 ```
 
-The index and clients load once at startup. Validation errors return 422, Gemini
-rate limits return 429, and other generation errors return 502.
+> In Windows PowerShell, `curl` is an alias for `Invoke-WebRequest`. Use `Invoke-RestMethod`
+> (as above) or `curl.exe`.
 
 ## Phase 5 — Langfuse observability and evaluation
 
