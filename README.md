@@ -373,3 +373,24 @@ Changing the embedding model or dimension requires re-running `src.ingest`; the
 retriever refuses to load an index built with a different model. Model names
 change over time. If a model is retired, update `GEMINI_MODEL` or `JUDGE_MODEL` in
 `.env` (current list: https://ai.google.dev/gemini-api/docs/models).
+
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| A command runs but prints nothing | The module is truncated (no `main()` at the bottom). Replace the whole file |
+| `ImportError: cannot import name …` | Same cause: an incomplete file. Replace it |
+| `curl` shows a security warning | Use `Invoke-RestMethod` or `curl.exe` |
+| `/feedback` returns 503 | Langfuse keys are missing from `.env`. Add them and restart uvicorn |
+| Evaluation shows `judge failed: 429 RESOURCE_EXHAUSTED` / `judged: 3/15` | The judge model's free-tier quota is used up. Set `JUDGE_MODEL=gemini-3.5-flash-lite`, use `--concurrency 1`, or enable billing on the Gemini key's project |
+| Evaluation seems frozen | It prints a line per answered and graded question. Stalled Gemini calls time out after 90 s |
+| `gcloud` is not recognized | Restart VS Code completely after installing, or add `%LOCALAPPDATA%\Google\Cloud SDK\google-cloud-sdk\bin` to PATH |
+| `… running scripts is disabled` | Run the scripts with `powershell -ExecutionPolicy Bypass -File …` |
+| Setup fails with a billing error | Link billing to `rag-project-513902` and rerun |
+| Cloud Build `PERMISSION_DENIED` | Rerun setup, wait a minute, deploy again |
+| `/health` fails after deploy | `gcloud run services logs read rag-api --region northamerica-northeast1 --limit 50` |
+| `Index was built with … but the current embedder is …` | The embedding settings in `.env` changed after the index was built. Rebuild the index or restore the settings |
+| "Invalid characters in Windows file names… Renaming" during upload | Harmless gcloud warning about its own temporary files on Windows |
+
+---
