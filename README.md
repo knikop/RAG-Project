@@ -226,68 +226,77 @@ Invoke-RestMethod http://localhost:8080/feedback -Method Post -ContentType "appl
 > In Windows PowerShell, `curl` is an alias for `Invoke-WebRequest`. Use `Invoke-RestMethod`
 > (as above) or `curl.exe`.
 
+---
+
 ## Phase 5 — Langfuse observability and evaluation
 
 ### Tracing
 
-With the Langfuse keys set, every query (from the CLI, the API or an evaluation)
-creates one trace:
+Every query from the CLI, the API or an evaluation creates one Langfuse trace:
 
 ```
 rag-query                 question in → answer + cited sources out, latency breakdown
 ├── retrieval             (retriever) top-k chunks, similarity scores, doc ids
 │   ├── query-embedding   (embedding) embedding model call
 │   └── vector-search     FAISS lookup
-└── gemini-generation     (generation) full prompt, answer, model, token usage
+└── gemini-generation     (generation) full prompt, answer, model, tokens, cost
 ```
 
-API calls are tagged `api` and CLI calls `cli`; `session_id` and `user_id` are passed
-through when provided. Latency is recorded per span automatically.
+API traces are tagged `api` and CLI traces `cli`. Evaluation traces use the
+`sdk-experiment` environment; change the **Environment** filter in Tracing to see them.
 
 ### Test set
 
-1. Draft questions from your own chunks (you need the index built first):
-   ```bash
-   python -m src.make_test_set --n 30      # → eval/test_set_draft.json
-   ```
-2. **Review every draft by hand.** Reword questions so they sound like a real user,
-   correct the reference answers, delete weak ones, and add your own questions,
-   including 3–5 unanswerable ones (`expected_doc_ids: []`). Save the result as
-   `eval/test_set.json`. Doc ids are listed in `data/processed/metadata.jsonl`.
+`eval/test_set.json` has **15 questions**:
+- **12 answerable (`t001`–`t012`):** one per source area. Each lists its expected `doc_id`s (from `data/processed/metadata.jsonl`) and a short reference answer checked against the saved page.
+- **3 unanswerable (`u001`–`u003`):** Qdrant, Llama fine-tuning and Milvus pricing. These test whether the system says "I don't know" instead of inventing an answer.
+
+`python -m src.make_test_set --n 20` drafts more questions from random chunks, for review
+before adding them.
 
 ### Running evaluations
 
-```bash
-python -m src.evaluate retrieval --k 1 3 5 10   # Hit Rate@k, MRR@k, Recall@k (cheap)
-python -m src.evaluate full --k 5               # full RAG + LLM-as-a-judge
-python -m src.evaluate full --k 3 5 10          # one run per k, for comparison
-python -m src.evaluate full --k 5 --limit 3     # quick smoke test on 3 questions
-python -m src.evaluate full --k 5 --local       # without Langfuse
+```powershell
+python -m src.evaluate retrieval --k 1 3 5 10        # retrieval metrics only (cheap)
+python -m src.evaluate full --k 5 --concurrency 1    # full RAG + LLM-as-a-judge, as a Langfuse experiment
+python -m src.evaluate full --k 5 --limit 3          # quick smoke test
 ```
 
-**Metrics.** Retrieval metrics are computed over the top-k chunks against `expected_doc_ids`:
-- **Hit Rate@k**: share of questions where at least one top-k chunk comes from an expected document.
-- **MRR**: mean of 1 / rank of the first relevant chunk.
-- **Recall@k**: share of the expected documents that appear in the top-k.
+**What each run produces:**
+- **Retrieval metrics:** Hit Rate@k, MRR and Recall@k, computed against `expected_doc_ids`.
+- **Answer grades:** a judge model scores each answer 1–5 for **faithfulness** (are all claims supported by the context?), **relevance** and **correctness** (does it agree with the reference answer?).
+- **In Langfuse:** the test set is uploaded as the dataset `rag-test-set`, and each run becomes an experiment you can compare under **Datasets → rag-test-set → Experiments**.
+- **Saved files:** each run writes `eval/results/<run>.json`, with per-question answers, scores and judge comments, and adds a row to `eval/results/summary.md`.
 
-**Answer quality** is scored 1–5 by `JUDGE_MODEL` on three criteria:
-- **Faithfulness**: is every claim supported by the retrieved context?
-- **Relevance**: does the answer address the question?
-- **Correctness**: does it agree with the reference answer?
+### Results (2026-11-08)
 
-**What gets saved.** With Langfuse on, `full` uploads the test set as the Langfuse
-Dataset `rag-test-set` and runs it as an Experiment. Every answer becomes a trace
-with its scores attached, the run gets `avg_*` scores, and you can compare runs in
-**Datasets → rag-test-set → Experiments**. Every run also writes
-`eval/results/<run>.json` (per-question answers, scores and judge comments) and
-adds a row to `eval/results/summary.md`, which is ready to paste into the report.
+**Retrieval** (12 answerable questions):
 
-**Comparing chunk sizes:**
+| k | Hit Rate@k | MRR@k | Recall@k |
+|---|---|---|---|
+| 1 | 1.000 | 1.000 | 0.694 |
+| 3 | 1.000 | 1.000 | 0.847 |
+| 5 | 1.000 | 1.000 | 1.000 |
+| 10 | 1.000 | 1.000 | 1.000 |
 
-```bash
-CHUNK_SIZE_WORDS=300 CHUNK_OVERLAP_WORDS=40 INDEX_DIR=index_300 python -m src.ingest
-INDEX_DIR=index_300 python -m src.evaluate full --k 5
-```
+Recall@1 is below 1.0 only because several questions have 2–3 expected documents, and a
+single chunk can only come from one of them.
+
+**Full RAG** (k = 5, all 15 questions graded):
+
+| Hit@5 | MRR | Faithfulness | Relevance | Correctness | Median latency | Avg tokens |
+|---|---|---|---|---|---|---|
+| 1.0 | 1.0 | 5.0 / 5 | 5.0 / 5 | 5.0 / 5 | ≈1.6 s | ≈7,500 |
+
+- All three unanswerable questions were correctly refused with "I don't know".
+- Mean latency was 4.7 s, but that's skewed by one 48 s outlier (a free-tier rate-limit wait and retry). Every other answer took 1–2.5 s.
+- **t010 scored 3/5 for correctness on the first run**, although the answer was accurate and faithful. The reference answer described a generic vector upsert, while the saved Pinecone page covers document indexes. After we rewrote the reference to match the page, it scored 5/5.
+
+**Why the judge is `gemini-3.5-flash-lite`:** the stronger `gemini-3.8-flash` ran out of
+free-tier quota (429 `RESOURCE_EXHAUSTED`) after a few questions, so we switched the judge
+to the same model that generates the answers. See [Known limitations](#known-limitations).
+
+---
 
 ## Phase 6 — Deployment on Google Cloud
 
