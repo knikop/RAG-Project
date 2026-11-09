@@ -374,6 +374,17 @@ retriever refuses to load an index built with a different model. Model names
 change over time. If a model is retired, update `GEMINI_MODEL` or `JUDGE_MODEL` in
 `.env` (current list: https://ai.google.dev/gemini-api/docs/models).
 
+## Known limitations
+
+- **Small, easy test set.** 15 questions, each aimed at one clearly titled page, so scores are at the ceiling and can't tell configurations apart. Harder questions drafted from chunks deep inside documents would give more realistic numbers.
+- **The judge grades its own model's answers.** Because of the free-tier quota, answers and grades both come from `gemini-3.5-flash-lite`, which is a weaker check than an independent, stronger judge.
+- **Correctness depends on the reference answers.** A correct answer scored 3/5 until its reference was rewritten to match the source page (t010).
+- **Cleaning isn't perfect on JavaScript-heavy pages.** Chroma's "Getting Started" kept some compiled page code in two chunks. Azure's page starts with a sign-in banner. Three home pages (`trychroma.com`, `llamaindex.ai`, `weaviate.io`) have titles in `urls.txt` that don't match their content.
+- **Free-tier rate limits** cause occasional long waits (one 48 s answer during evaluation).
+- **Cold starts:** scale-to-zero adds a few seconds to the first request after an idle period. The trace of the very first request to a brand-new container didn't reach Langfuse; later requests were traced normally.
+- **Dense retrieval only:** no keyword/hybrid search or reranking. Both are covered in our own documents and are natural next steps.
+
+---
 
 ## Troubleshooting
 
