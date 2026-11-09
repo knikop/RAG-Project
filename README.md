@@ -356,23 +356,23 @@ The first deploy took about 5 minutes; the image build itself took about 1 minut
 On macOS/Linux, or in the browser's Cloud Shell, use `bash deploy/setup_gcp.sh rag-project-513902`
 and `bash deploy/deploy.sh rag-project-513902` instead.
 
+---
+
 ## Design choices
 
 | Setting | Value | Why |
 |---|---|---|
-| Chunking | paragraph-aware, ~450 words (~600 tokens), 60-word overlap | keeps paragraphs intact; the overlap catches ideas split across chunks |
+| Chunking | paragraph-aware, ~450 words, 60-word overlap | keeps paragraphs intact; the overlap catches ideas split across chunks |
 | Embeddings | `gemini-embedding-2`, 768 dims | same ecosystem as the generator; 768 is one of Google's recommended sizes |
-| Vector store | FAISS `IndexFlatIP` on L2-normalized vectors | exact cosine similarity; a single file that ships easily in a Docker image |
+| Vector store | FAISS `IndexFlatIP` on normalized vectors | exact cosine similarity; at 205 chunks exact search takes milliseconds; a single file that's easy to ship |
 | Generator | `gemini-3.5-flash-lite`, temperature 0.2 | fast and cheap; low temperature keeps answers close to the context |
-| Judge | `gemini-3.8-flash`, temperature 0, JSON schema output | a stronger model grades the answers; structured output is easy to parse |
+| Prompt | system instructions separate from context + query; numbered citations | required separation; citations make answers checkable |
+| Judge | `gemini-3.5-flash-lite`, temperature 0, JSON schema output | free-tier quota (see limitations); structured output is reliable to parse |
 | Hosting | Cloud Run, scale-to-zero, Montreal region | public HTTPS with no servers to manage; idle time costs nothing; close to us |
-| Index delivery | downloaded from Cloud Storage at container start | an index update needs no image rebuild; documents and index live together in the bucket |
-| Secrets | Secret Manager, mounted as env vars, dedicated service account | keys never touch the image or the repo; the service gets read-only access to only what it needs |
+| Index delivery | downloaded from Cloud Storage at startup | a new index needs no image rebuild; documents and index live together |
+| Secrets | Secret Manager + a dedicated service account | keys never touch the image or Git; least-privilege access |
 
-Changing the embedding model or dimension requires re-running `src.ingest`; the
-retriever refuses to load an index built with a different model. Model names
-change over time. If a model is retired, update `GEMINI_MODEL` or `JUDGE_MODEL` in
-`.env` (current list: https://ai.google.dev/gemini-api/docs/models).
+---
 
 ## Known limitations
 
