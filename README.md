@@ -128,45 +128,72 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 JUDGE_MODEL=gemini-3.5-flash-lite                  # see "Evaluation" for why
 ```
 
-## Phase 1 — Collect and clean documents
+# Phase 1 — Document collection
 
-1. Put your files in `data/raw/` and/or list web pages in `data/urls.txt`.
-2. Run:
-   ```bash
-   python -m src.collect       # → data/processed/*.txt + metadata.jsonl
-   python -m src.check_docs    # stats, red flags, 10 random samples to eyeball
-   ```
-3. Fix anything that looks wrong (remove the file, or tweak `clean_text()` in
-   `src/collect.py`) and re-run. Scanned PDFs produce no text and are skipped
-   automatically.
+Sources are listed in `data/urls.txt` (one page per line, with a title after `|`).
 
-## Phase 2 — Build the index and test search
+```powershell
+python -m src.collect       # download, clean, save data/processed/*.txt + metadata.jsonl
+python -m src.check_docs    # corpus stats, red flags, 10 random samples to eyeball
+```
 
-```bash
-python -m src.ingest --dry-run           # chunk only (free): check chunk sizes
-python -m src.ingest                     # embed + save index/
-python -m src.retriever "your question"  # top-5 chunks with scores
-python -m src.retriever                  # interactive mode
+Cleaning strips navigation, footers and boilerplate (trafilatura with a BeautifulSoup
+fallback), removes repeated PDF headers/footers and page numbers, re-joins broken lines,
+and drops empty or duplicate documents.
+
+**Corpus:** 57 documents, about 70,000 words, from 8 sources:
+
+| Source | Pages |
+|---|---|
+| Google Cloud (Vertex AI, Vector Search, RAG Engine, architecture guides) | 14 |
+| Langfuse | 7 |
+| Chroma | 4 |
+| LangChain | 5 |
+| LlamaIndex | 8 |
+| Pinecone | 9 |
+| Weaviate | 9 |
+| Azure AI Search | 1 |
+
+---
+
+## Phase 2 — Embeddings and similarity search
+
+```powershell
+python -m src.ingest --dry-run            # chunk only (free): check chunk sizes
+python -m src.ingest                      # embed + save index/
+python -m src.retriever "your question"   # top-5 chunks with similarity scores
 python -m src.retriever --queries data/test_queries.txt --out search_check.md
 ```
 
+- **Chunking:** paragraph-aware, about 450 words (≈600 tokens) per chunk, with a 60-word overlap. This produced **205 chunks**.
+- **Embeddings:** `gemini-embedding-2` at 768 dimensions, L2-normalized, so inner product equals cosine similarity.
+- **Index:** FAISS `IndexFlatIP` (exact search), saved with `chunks.jsonl` (chunk text + `doc_id`, title, source) and `index_info.json` (which model built it).
+
+**Manual check:** we ran 12 test questions, one per source area, and saved the output to
+`search_check.md`. For all 12, the top result came from the expected page, with
+similarity scores of 0.77–0.84.
+
+---
+
 ## Phase 3 — RAG pipeline
 
-```bash
-python -m src.rag "your question"        # answer + cited sources + latency + trace link
-python -m src.rag -k 8                   # interactive, 8 chunks of context
+```powershell
+python -m src.rag "How does hybrid search combine dense and sparse embeddings?"
+python -m src.rag            # interactive
 ```
 
-The prompt has three separate parts:
+The prompt keeps three parts separate:
 
-1. **System instructions** (`SYSTEM_INSTRUCTIONS` in `src/rag.py`), sent through
-   Gemini's `system_instruction` field. The model must answer only from the
-   context, say "I don't know" when the answer is missing, and cite passages as `[n]`.
-2. **Retrieved context**: the top-k chunks, numbered `[1]…[k]`, each with its title and source.
-3. **User query**: the question, placed after the context.
+1. **System instructions:** sent through Gemini's `system_instruction` field. The model
+   answers only from the context, replies "I don't know based on the available documents"
+   when the answer isn't there, and cites passages as `[n]`.
+2. **Retrieved context:** the top-k chunks, numbered `[1]…[k]`, each with its title and source.
+3. **User query:** the question, placed after the context.
 
-Each answer returns its sources, with `cited: true` on the passages the model referenced.
+Each answer comes back with its sources (marked `cited: true` when the model referenced
+them), token usage, and latency split into retrieval and generation.
 
+---
 ## Phase 4 — API
 
 ```bash
