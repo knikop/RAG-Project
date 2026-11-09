@@ -358,6 +358,28 @@ and `bash deploy/deploy.sh rag-project-513902` instead.
 
 ---
 
+### Checking the live service
+
+```powershell
+$URL = "https://rag-api-830892801688.northamerica-northeast1.run.app"
+Invoke-RestMethod "$URL/health"
+
+$body = @{ question = "How does hybrid search work?"; top_k = 5 } | ConvertTo-Json
+(Invoke-RestMethod "$URL/query" -Method Post -ContentType "application/json" -Body $body).answer
+
+gcloud run services describe rag-api --region northamerica-northeast1 --format "value(status.url, status.conditions[0].type, status.conditions[0].status)"
+gcloud run services logs read rag-api --region northamerica-northeast1 --limit 50
+```
+
+The first request after an idle period takes a few seconds, because Cloud Run scales to
+zero and has to start a container. Later requests take about 1–2 s.
+
+Cloud Run gives the service two equivalent addresses
+(`rag-api-830892801688.northamerica-northeast1.run.app` and `rag-api-zkwkwr7tfa-nn.a.run.app`).
+We use the first one.
+
+---
+
 ## Design choices
 
 | Setting | Value | Why |
