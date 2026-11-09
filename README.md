@@ -1,35 +1,131 @@
-# Data-Mining-Project-
-## VANIER COLLEGE  420-976-VA — Data Mining Project  
-## LEA.EU — Artificial Intelligence &amp; Data Science · Fall 2026 
-### RAG Project Assignment — RAG AI Engineering Platform 
+# RAG AI Engineering Platform — 420-976-VA
 
-Without Langfuse keys everything still runs; tracing is simply switched off.
+A Retrieval-Augmented Generation (RAG) system that answers questions about RAG and
+vector-search tooling, using 57 documentation pages (Google Cloud Vertex AI, Langfuse,
+Chroma, LangChain, LlamaIndex, Pinecone, Weaviate, Azure AI Search). It retrieves the
+most relevant passages with FAISS, answers with Gemini, and cites its sources. Every
+request is traced and evaluated in Langfuse, and the API runs on Google Cloud Run.
 
-## Project layout
+**Live API:** https://rag-api-830892801688.northamerica-northeast1.run.app
+— interactive docs at [`/docs`](https://rag-api-830892801688.northamerica-northeast1.run.app/docs),
+health check at [`/health`](https://rag-api-830892801688.northamerica-northeast1.run.app/health)
+
+**Team:** Kosta Nikopoulos, Kunaal Atchamah
+
+---
+
+## Contents
+
+1. [Architecture](#architecture)
+2. [Tech stack](#tech-stack)
+3. [Repository layout](#repository-layout)
+4. [Local setup (Windows + Anaconda)](#local-setup-windows--anaconda)
+5. [Phase 1 — Document collection](#phase-1--document-collection)
+6. [Phase 2 — Embeddings and similarity search](#phase-2--embeddings-and-similarity-search)
+7. [Phase 3 — RAG pipeline](#phase-3--rag-pipeline)
+8. [Phase 4 — REST API](#phase-4--rest-api)
+9. [Phase 5 — Langfuse observability and evaluation](#phase-5--langfuse-observability-and-evaluation)
+10. [Phase 6 — Deployment on Google Cloud](#phase-6--deployment-on-google-cloud)
+11. [Design choices](#design-choices)
+12. [Known limitations](#known-limitations)
+13. [Troubleshooting](#troubleshooting)
+14. [Cleaning up](#cleaning-up)
+
+---
+
+## Architecture
 
 ```
-data/raw/              your source files (PDF, .md, .txt, .html) — subfolders OK
-data/urls.txt          web pages to download (one per line)
-data/processed/        cleaned text + metadata.jsonl        ← src.collect
-index/                 FAISS index + chunks.jsonl           ← src.ingest
-eval/test_set.json     evaluation questions (you write these)
-eval/results/          evaluation outputs + summary.md      ← src.evaluate
-src/config.py          all settings (overridable via .env)
-src/collect.py         Phase 1: load + clean documents
-src/check_docs.py      Phase 1: corpus stats + random spot-check
+                         ┌─────────────── Google Cloud · project rag-project-513902 · northamerica-northeast1 ───────────────┐
+ user / grader           │                                                                                                    │
+ browser, curl ──HTTPS──▶│  Cloud Run service "rag-api"  (FastAPI in a Docker container, scales 0–3)                          │
+                         │     │                                                                                              │
+                         │     ├── at startup: downloads the FAISS index  ◀── Cloud Storage  gs://rag-project-513902-rag-docs │
+                         │     │                                                 documents/processed/  (57 docs + metadata)   │
+                         │     │                                                 index/                (faiss.index, chunks)  │
+                         │     ├── container image pulled from            ◀── Artifact Registry  rag-repo/rag-api              │
+                         │     └── API keys read from                     ◀── Secret Manager  (Gemini + Langfuse keys)         │
+                         └─────┼──────────────────────────────────────────────────────────────────────────────────────────────┘
+                               ├──▶ Gemini API      query embedding (gemini-embedding-2) + answer (gemini-3.5-flash-lite)
+                               └──▶ Langfuse Cloud  traces, user feedback, evaluation datasets and experiments (US region)
+```
+
+**Request flow for `POST /query`:**
+
+```
+question ─▶ embed (gemini-embedding-2, 768 dims) ─▶ FAISS top-k search ─▶ build prompt
+         ─▶ Gemini generates an answer with [n] citations ─▶ answer + sources + latency + trace_id
+```
+
+---
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.12 (Anaconda environment `rag`) |
+| Document cleaning | trafilatura, BeautifulSoup, pypdf |
+| Embeddings | Gemini `gemini-embedding-2`, 768 dimensions |
+| Vector store | FAISS `IndexFlatIP` (exact cosine similarity) |
+| Generation | Gemini `gemini-3.5-flash-lite`, temperature 0.2 |
+| API | FastAPI + Uvicorn |
+| Observability + evaluation | Langfuse Cloud (Python SDK v5) |
+| Deployment | Docker, Cloud Build, Artifact Registry, Cloud Storage, Secret Manager, Cloud Run |
+
+---
+
+## Repository layout
+
+```
+data/urls.txt          the 57 source web pages (one per line, "URL | Title")
+data/raw/              original files (unused: all our sources are web pages)
+data/processed/        cleaned text, one .txt per document + metadata.jsonl   ← src.collect
+index/                 FAISS index + chunks.jsonl + index_info.json           ← src.ingest (not in Git)
+eval/test_set.json     15 evaluation questions with expected documents + reference answers
+eval/results/          evaluation outputs + summary.md                        ← src.evaluate
+
+src/config.py          all settings (overridable in .env)
+src/collect.py         Phase 1: download + clean documents
+src/check_docs.py      Phase 1: corpus statistics + random spot-check
 src/embeddings.py      Phase 2: Gemini / local embedding backends
-src/ingest.py          Phase 2: chunk → embed → build FAISS index
+src/ingest.py          Phase 2: chunk → embed → build the FAISS index
 src/retriever.py       Phase 2: top-k similarity search
 src/rag.py             Phase 3: prompt building + Gemini generation
 src/tracing.py         Phase 3/5: Langfuse helpers (no-op without keys)
 src/api.py             Phase 4: FastAPI app (/health, /query, /feedback)
-src/make_test_set.py   Phase 5: draft test questions from your chunks
-src/evaluate.py        Phase 5: retrieval metrics, LLM judge, Langfuse experiments
+src/make_test_set.py   Phase 5: draft test questions from our chunks
+src/evaluate.py        Phase 5: retrieval metrics, LLM-as-a-judge, Langfuse experiments
 src/gcs_sync.py        Phase 6: download the index from Cloud Storage at startup
+
 Dockerfile             Phase 6: container image for Cloud Run
-requirements-api.txt   Phase 6: runtime-only dependencies (installed in the image)
-deploy/setup_gcp.ps1   Phase 6: one-time GCP setup (Windows PowerShell) — .sh for Mac/Linux
-deploy/deploy.ps1      Phase 6: upload → build → deploy → smoke test — .sh for Mac/Linux
+requirements.txt       everything for local development
+requirements-api.txt   runtime-only dependencies (what the Docker image installs)
+deploy/setup_gcp.ps1   Phase 6: one-time Google Cloud setup (PowerShell) — .sh for macOS/Linux
+deploy/deploy.ps1      Phase 6: upload → build → deploy → smoke test (PowerShell) — .sh for macOS/Linux
+.env.example           template for .env (keys + settings) — .env itself is never committed
+```
+
+---
+
+## Local setup (Windows + Anaconda)
+
+```powershell
+conda create -n rag python=3.12 -y
+conda activate rag
+cd C:\path\to\Data-Mining-Project
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Fill in `.env`:
+
+```
+GEMINI_API_KEY=...                                 # https://aistudio.google.com/apikey
+LANGFUSE_PUBLIC_KEY=pk-lf-...                      # Langfuse → project → Settings → API Keys
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_BASE_URL=https://us.cloud.langfuse.com    # our Langfuse project is in the US region
+GEMINI_MODEL=gemini-3.5-flash-lite
+JUDGE_MODEL=gemini-3.5-flash-lite                  # see "Evaluation" for why
 ```
 
 ## Phase 1 — Collect and clean documents
