@@ -427,3 +427,25 @@ We use the first one.
 | "Invalid characters in Windows file names… Renaming" during upload | Harmless gcloud warning about its own temporary files on Windows |
 
 ---
+
+## Cleaning up (optional)
+
+The service costs almost nothing while idle (Cloud Run scales to zero), so this is only
+needed once project grading is finished and the service is no longer wanted as a public URL online:
+
+```powershell
+gcloud run services delete rag-api --region northamerica-northeast1
+gcloud artifacts repositories delete rag-repo --location northamerica-northeast1
+gcloud storage rm --recursive gs://rag-project-513902-rag-docs
+```
+
+Or delete the whole project in Console → IAM & Admin → Settings → Shut down.
+
+---
+
+## AI use disclosure
+
+Parts of this project's code, deployment scripts and documentation were written with the
+help of an AI assistant (Claude, by Anthropic). We reviewed, ran, tested and debugged all of
+it ourselves, collected the document corpus, and wrote and checked the evaluation test set.
+See the report's AI Use Disclosure section for details.
