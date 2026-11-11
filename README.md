@@ -6,9 +6,10 @@ Chroma, LangChain, LlamaIndex, Pinecone, Weaviate, Azure AI Search). It retrieve
 most relevant passages with FAISS, answers with Gemini, and cites its sources. Every
 request is traced and evaluated in Langfuse, and the API runs on Google Cloud Run.
 
-**Live API:** https://rag-api-830892801688.northamerica-northeast1.run.app
-— interactive docs at [`/docs`](https://rag-api-830892801688.northamerica-northeast1.run.app/docs),
+**Live API:** https://rag-api-830892801688.northamerica-northeast1.run.app (web interface)
+— API docs at [`/docs`](https://rag-api-830892801688.northamerica-northeast1.run.app/docs),
 health check at [`/health`](https://rag-api-830892801688.northamerica-northeast1.run.app/health)
+
 
 **Team:** Kosta Nikopoulos, Kunaal Atchamah
 
@@ -195,7 +196,7 @@ them), token usage, and latency split into retrieval and generation.
 
 ---
 
-## Phase 4 — REST API
+## Phase 4 — REST API and web interface
 
 Run locally:
 
@@ -203,10 +204,12 @@ Run locally:
 uvicorn src.api:app --reload --port 8080
 ```
 
-Then open http://localhost:8080/docs, or call it from a second PowerShell window:
+Then open http://localhost:8080 for the web interface, http://localhost:8080/docs for the
+interactive API docs, or call the API from a second PowerShell window:
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
+| GET | `/` | none | the web interface (`src/static/index.html`) |
 | GET | `/health` | none | status, index size, embedder, model, tracing on/off, index source, revision |
 | POST | `/query` | `{"question": "...", "top_k": 5}` | answer, sources, token usage, latency, `trace_id` |
 | POST | `/feedback` | `{"trace_id": "...", "helpful": true}` | stores a `user_feedback` score on that trace in Langfuse |
@@ -226,6 +229,24 @@ Invoke-RestMethod http://localhost:8080/feedback -Method Post -ContentType "appl
 > In Windows PowerShell, `curl` is an alias for `Invoke-WebRequest`. Use `Invoke-RestMethod`
 > (as above) or `curl.exe`.
 
+### Web interface
+
+The API serves a one-page web interface at its root URL, locally and on Cloud Run. It's a
+single file, `src/static/index.html`, with no build step or extra dependencies. It calls
+`/query`, `/feedback` and `/health` on the same server, so no CORS setup is needed.
+
+What it shows:
+
+- **Question box:** type a question, pick how many passages to retrieve (3, 5, 8 or 10), then press **Ask** or Ctrl + Enter. Four example questions are one click away.
+- **Answer:** the answer with its `[n]` citation numbers. Hovering or tabbing to a number highlights the passage it came from.
+- **Retrieved passages:** each passage's title (linked to its source page), its similarity score as a bar and a number, whether the answer cited it, and the passage text on demand.
+- **Details:** total time, retrieval time, tokens and model for each answer.
+- **Feedback:** **Helpful** / **Not helpful** buttons that save a `user_feedback` score to the answer's Langfuse trace.
+- **Status:** a line at the top from `/health` showing whether the service is online, with document and passage counts and the model.
+
+Queries from the page are traced in Langfuse like any API call, tagged `api`, with
+`user_id = web-ui` and one session id per page load, so a browsing session groups together
+under **Sessions**. The page follows the system's light or dark mode and works on a phone.
 ---
 
 ## Phase 5 — Langfuse observability and evaluation
@@ -347,7 +368,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy\deploy.ps1 -ProjectId rag-proj
 
 The first deploy took about 5 minutes; the image build itself took about 1 minute.
 
-| When you changed… | Run |
+| When you change… | Run |
 |---|---|
 | code in `src/` | `deploy.ps1 -ProjectId rag-project-513902 -SkipUpload` |
 | documents or the index | `deploy.ps1 -ProjectId rag-project-513902 -SkipBuild` |
@@ -359,6 +380,10 @@ and `bash deploy/deploy.sh rag-project-513902` instead.
 ---
 
 ### Checking the live service
+
+Open https://rag-api-830892801688.northamerica-northeast1.run.app in a browser to use the
+web interface, or check it from PowerShell:
+
 
 ```powershell
 $URL = "https://rag-api-830892801688.northamerica-northeast1.run.app"
@@ -393,6 +418,7 @@ We use the first one.
 | Hosting | Cloud Run, scale-to-zero, Montreal region | public HTTPS with no servers to manage; idle time costs nothing; close to us |
 | Index delivery | downloaded from Cloud Storage at startup | a new index needs no image rebuild; documents and index live together |
 | Secrets | Secret Manager + a dedicated service account | keys never touch the image or Git; least-privilege access |
+| Web interface | one static HTML page served by the API itself | no second deployment, no CORS setup, nothing extra to install; citations and passage scores make answers checkable at a glance |
 
 ---
 
@@ -425,7 +451,8 @@ We use the first one.
 | `/health` fails after deploy | `gcloud run services logs read rag-api --region northamerica-northeast1 --limit 50` |
 | `Index was built with … but the current embedder is …` | The embedding settings in `.env` changed after the index was built. Rebuild the index or restore the settings |
 | "Invalid characters in Windows file names… Renaming" during upload | Harmless gcloud warning about its own temporary files on Windows |
-
+| The root URL opens `/docs` instead of the web page | `src/static/index.html` is missing from the container. Check it exists, then redeploy with `-SkipUpload` |
+| The web page says "The service is not responding" | `/health` failed. Check the logs; the first request after an idle period can take a few seconds |
 ---
 
 ## Cleaning up (optional)
