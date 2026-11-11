@@ -115,6 +115,9 @@ docs/RAG-System-Presentation.pdf     project presentation slides
 docs/report-summary.md               summary of the report
 docs/doc-samples.md                  document samples
 
+screenshots/langfuse    screenshots of langfuse tabs, experiments, tracings, etc.
+screenshots/gcp         screenshots of gcp/cloud run deployment (Cloud storage, Live API, Registry, metrics, etc.)
+
 README.md              this file
 AI_USE_DISCLOSURE.md   AI-use log: what we asked, what was accepted or rejected, how we verified it
 ```
