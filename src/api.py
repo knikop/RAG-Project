@@ -1,6 +1,7 @@
 """Phase 4 — REST API (FastAPI).
 
 Endpoints
+    GET  /           simple web page for asking questions (src/static/index.html)
     GET  /health     liveness check + index/model info (used by Cloud Run and graders)
     POST /query      {"question": "...", "top_k": 5}  → answer, sources, latency, trace_id
     POST /feedback   {"trace_id": "...", "helpful": true}  → stored as a Langfuse score
@@ -8,7 +9,7 @@ Endpoints
 
 Run locally from the project root:
     uvicorn src.api:app --reload --port 8080
-then open http://localhost:8080/docs
+then open http://localhost:8080 (web page) or http://localhost:8080/docs (API docs)
 
 On Cloud Run (Phase 6) the index is downloaded from Cloud Storage at startup
 (GCS_BUCKET), and Langfuse traces are flushed before each response returns,
@@ -18,9 +19,10 @@ otherwise sit unsent.
 import os
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from src.config import DEFAULT_TOP_K, GCS_BUCKET, GCS_INDEX_PREFIX, ON_CLOUD_RUN, PORT
@@ -105,8 +107,14 @@ class FeedbackRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
+WEB_PAGE = Path(__file__).parent / "static" / "index.html"
+
+
 @app.get("/", include_in_schema=False)
 def root():
+    """The web page (same origin as the API, so no CORS setup is needed)."""
+    if WEB_PAGE.exists():
+        return FileResponse(WEB_PAGE, media_type="text/html")
     return RedirectResponse("/docs")
 
 

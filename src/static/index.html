@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the RAG docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f8f9;
+    --sheet: #ffffff;
+    --ink: #1d2830;
+    --muted: #5a6a74;
+    --rule: #d3dce0;
+    --accent: #0e5a8a;
+    --mark: #f5dc6b;
+    --mark-soft: #fbf0b8;
+    --error: #a3302b;
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #11181d;
+      --sheet: #182128;
+      --ink: #e2e8eb;
+      --muted: #94a3ac;
+      --rule: #2b3740;
+      --accent: #84bde8;
+      --mark: #8a7420;
+      --mark-soft: #3a3418;
+      --error: #f08a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 var(--sans);
+  }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header {
+    display: flex; flex-wrap: wrap; gap: 8px 24px;
+    align-items: baseline; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  h1 {
+    font: 600 2rem/1.15 var(--serif);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .status { font-size: 0.875rem; color: var(--muted); }
+  .status .dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted); margin-right: 6px; vertical-align: 1px;
+  }
+  .status.up .dot { background: #3a9a5b; }
+  .status.down .dot { background: var(--error); }
+
+  /* Question */
+  form {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  label.q { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea {
+    width: 100%; min-height: 76px; resize: vertical;
+    font: 1.0625rem/1.45 var(--sans); color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    margin-top: 12px;
+  }
+  .controls .grow { flex: 1; }
+  select {
+    font: inherit; color: var(--ink); background: var(--sheet);
+    border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px;
+  }
+  button {
+    font: 600 1rem var(--sans); cursor: pointer;
+    border-radius: 6px; padding: 8px 20px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--sheet);
+  }
+  button:disabled { opacity: 0.55; cursor: progress; }
+  button.quiet {
+    background: transparent; color: var(--ink); border-color: var(--rule);
+    font-weight: 500; padding: 6px 14px;
+  }
+  .hint { font-size: 0.8125rem; color: var(--muted); }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .examples button {
+    font: 400 0.875rem var(--sans); padding: 4px 10px;
+    background: transparent; color: var(--accent); border: 1px solid var(--rule); border-radius: 999px;
+  }
+
+  /* Result */
+  .result {
+    display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px;
+    margin-top: 32px; align-items: start;
+  }
+  @media (max-width: 860px) { .result { grid-template-columns: 1fr; } }
+
+  .answer h2, .sources h2 {
+    font: 600 1rem var(--sans); color: var(--muted); margin: 0 0 12px;
+  }
+  .answer-text {
+    font: 1.1875rem/1.65 var(--serif);
+    max-width: 68ch;
+  }
+  .answer-text p { margin: 0 0 0.9em; }
+  .answer-text ul { margin: 0 0 0.9em; padding-left: 1.2em; }
+  .answer-text li { margin-bottom: 0.35em; }
+  .answer-text code { font-size: 0.85em; background: var(--mark-soft); padding: 0 3px; border-radius: 3px; }
+  .empty { color: var(--muted); font: 1.125rem/1.6 var(--serif); max-width: 60ch; }
+  .error { color: var(--error); font-weight: 500; }
+
+  sup.cite { line-height: 0; }
+  sup.cite a {
+    font: 600 0.72rem var(--sans); text-decoration: none;
+    color: var(--accent); padding: 0 2px; border-radius: 3px;
+  }
+  sup.cite a:hover, sup.cite a:focus-visible { background: var(--mark); color: var(--ink); }
+
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 20px 0 0; font-size: 0.875rem; color: var(--muted); }
+  .meta dt { display: inline; }
+  .meta dd { display: inline; margin: 0 0 0 4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; font-size: 0.9375rem; }
+  .feedback .thanks { color: var(--muted); }
+
+  /* Sources: the evidence rail */
+  .sources ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .src {
+    padding: 12px 10px 12px 12px;
+    border-bottom: 1px solid var(--rule);
+    border-left: 4px solid transparent;
+    transition: background-color 0.15s;
+  }
+  .src.cited { border-left-color: var(--mark); }
+  .src.lit { background: var(--mark-soft); }
+  .src .head { display: flex; gap: 8px; align-items: baseline; }
+  .src .n {
+    font: 600 0.8125rem var(--sans); color: var(--accent);
+    min-width: 1.6em;
+  }
+  .src .title { font-weight: 600; font-size: 0.9375rem; line-height: 1.35; }
+  .src .title a { color: var(--ink); text-decoration-color: var(--rule); }
+  .src .row { display: flex; align-items: center; gap: 8px; margin: 6px 0 0 calc(1.6em + 8px); }
+  .bar { flex: 1; height: 5px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); }
+  .score { font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+  .src .tag { font-size: 0.75rem; color: var(--muted); min-width: 4.8em; }
+  .src details { margin: 6px 0 0 calc(1.6em + 8px); font-size: 0.875rem; color: var(--muted); }
+  .src summary { cursor: pointer; }
+  .src details p { margin: 6px 0 0; line-height: 1.5; }
+
+  footer { margin-top: 48px; font-size: 0.8125rem; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { .src { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ask the RAG docs</h1>
+    <p class="status" id="status"><span class="dot"></span><span id="status-text">Checking the service…</span></p>
+  </header>
+
+  <form id="ask">
+    <label class="q" for="question">Your question</label>
+    <textarea id="question" name="question" required minlength="3" maxlength="2000"
+      placeholder="For example: How does hybrid search combine dense and sparse embeddings?"></textarea>
+    <div class="controls">
+      <label for="topk">Passages to retrieve</label>
+      <select id="topk" name="topk">
+        <option>3</option><option selected>5</option><option>8</option><option>10</option>
+      </select>
+      <span class="grow hint">Ctrl + Enter to ask</span>
+      <button type="submit" id="ask-btn">Ask</button>
+    </div>
+    <div class="examples" aria-label="Example questions">
+      <button type="button">What is reranking and why does it improve search results?</button>
+      <button type="button">How can I filter vector search results by metadata?</button>
+      <button type="button">What information does Langfuse tracing capture?</button>
+      <button type="button">How do I upsert vectors into a Pinecone index?</button>
+    </div>
+  </form>
+
+  <section class="result" aria-live="polite">
+    <div class="answer">
+      <h2>Answer</h2>
+      <div id="answer"><p class="empty">Answers come only from the 57 documents in this collection: Google Cloud Vertex AI, Langfuse, Chroma, LangChain, LlamaIndex, Pinecone, Weaviate and Azure AI Search. Each claim cites its passage by number.</p></div>
+      <dl class="meta" id="meta" hidden></dl>
+      <div class="feedback" id="feedback" hidden>
+        <span>Was this answer helpful?</span>
+        <button type="button" class="quiet" data-helpful="true">Helpful</button>
+        <button type="button" class="quiet" data-helpful="false">Not helpful</button>
+      </div>
+    </div>
+    <aside class="sources" id="sources-panel" hidden>
+      <h2>Retrieved passages</h2>
+      <ol id="sources"></ol>
+    </aside>
+  </section>
+
+  <footer>
+    Retrieval with FAISS and Gemini embeddings, answers by Gemini, every query traced in Langfuse.
+    <a href="/docs">API documentation</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const sessionId = "web-" + Math.random().toString(36).slice(2, 10);
+  let lastTraceId = null;
+
+  // ---- service status ----
+  fetch("/health").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(h => {
+    $("status").classList.add("up");
+    $("status-text").textContent =
+      `Online with ${h.index.documents} documents and ${h.index.chunks} passages, answering with ${h.model}`;
+  }).catch(() => {
+    $("status").classList.add("down");
+    $("status-text").textContent = "The service is not responding";
+  });
+
+  // ---- rendering helpers ----
+  const esc = (s) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function inline(s) {
+    return s
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, group) =>
+        group.split(/\s*,\s*/).map(n =>
+          `<sup class="cite"><a href="#src-${n}" data-ref="${n}" aria-label="Source ${n}">${n}</a></sup>`).join(""));
+  }
+
+  // Minimal, safe Markdown: escape first, then paragraphs, bullet lists, bold, code, [n] citations.
+  function renderAnswer(text) {
+    const lines = esc(text).split(/\r?\n/);
+    let html = "", list = false, para = [];
+    const flush = () => { if (para.length) { html += `<p>${inline(para.join(" "))}</p>`; para = []; } };
+    for (const raw of lines) {
+      const line = raw.trim();
+      const bullet = line.match(/^[*-]\s+(.*)$/);
+      if (bullet) {
+        flush();
+        if (!list) { html += "<ul>"; list = true; }
+        html += `<li>${inline(bullet[1])}</li>`;
+      } else {
+        if (list) { html += "</ul>"; list = false; }
+        if (line === "") flush(); else para.push(line);
+      }
+    }
+    flush();
+    if (list) html += "</ul>";
+    return html;
+  }
+
+  function renderSources(sources) {
+    $("sources").innerHTML = sources.map(s => {
+      const url = /^https?:\/\//.test(s.source) ? s.source : null;
+      const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title);
+      const pct = Math.max(0, Math.min(100, s.score * 100));
+      return `<li class="src${s.cited ? " cited" : ""}" id="src-${s.ref}">
+        <div class="head"><span class="n">[${s.ref}]</span><span class="title">${title}</span></div>
+        <div class="row">
+          <div class="bar" aria-hidden="true"><span style="width:${pct.toFixed(0)}%"></span></div>
+          <span class="score" title="Cosine similarity">${s.score.toFixed(3)}</span>
+          <span class="tag">${s.cited ? "cited" : "not cited"}</span>
+        </div>
+        <details><summary>Show passage</summary><p>${esc(s.snippet)}…</p></details>
+      </li>`;
+    }).join("");
+    $("sources-panel").hidden = false;
+  }
+
+  function renderMeta(r) {
+    const items = [
+      ["Total time", `${(r.latency_ms.total / 1000).toFixed(1)} s`],
+      ["Retrieval", `${Math.round(r.latency_ms.retrieval)} ms`],
+      ["Tokens", r.usage.total.toLocaleString()],
+      ["Model", r.model],
+    ];
+    $("meta").innerHTML = items.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(String(v))}</dd></div>`).join("");
+    $("meta").hidden = false;
+  }
+
+  // Highlight a source while its citation number is hovered or focused.
+  function light(ref, on) {
+    const el = document.getElementById("src-" + ref);
+    if (el) el.classList.toggle("lit", on);
+  }
+  for (const type of ["mouseover", "focusin"]) {
+    $("answer").addEventListener(type, e => { const a = e.target.closest("a[data-ref]"); if (a) light(a.dataset.ref, true); });
+  }
+  for (const type of ["mouseout", "focusout"]) {
+    $("answer").addEventListener(type, e => { const a = e.target.closest("a[data-ref]"); if (a) light(a.dataset.ref, false); });
+  }
+
+  // ---- asking ----
+  async function ask(question) {
+    const btn = $("ask-btn");
+    btn.disabled = true; btn.textContent = "Asking…";
+    $("answer").innerHTML = `<p class="empty">Searching the documents and writing the answer…</p>`;
+    $("meta").hidden = true; $("feedback").hidden = true; $("sources-panel").hidden = true;
+    try {
+      const res = await fetch("/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, top_k: Number($("topk").value), session_id: sessionId, user_id: "web-ui" }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = typeof body.detail === "string" ? body.detail : "";
+        const msg = res.status === 429 ? "Gemini's rate limit was reached. Wait a minute, then ask again."
+                  : res.status === 422 ? "The question must be between 3 and 2,000 characters."
+                  : `The answer could not be generated (error ${res.status}). ${detail}`;
+        throw new Error(msg);
+      }
+      $("answer").innerHTML = `<div class="answer-text">${renderAnswer(body.answer)}</div>`;
+      renderSources(body.sources);
+      renderMeta(body);
+      lastTraceId = body.trace_id;
+      if (lastTraceId) {
+        $("feedback").hidden = false;
+        $("feedback").querySelectorAll("button").forEach(b => { b.disabled = false; b.hidden = false; });
+        const t = $("feedback").querySelector(".thanks"); if (t) t.remove();
+      }
+    } catch (err) {
+      const msg = err instanceof TypeError ? "The service could not be reached. Check your connection and try again." : err.message;
+      $("answer").innerHTML = `<p class="error">${esc(msg)}</p>`;
+    } finally {
+      btn.disabled = false; btn.textContent = "Ask";
+    }
+  }
+
+  $("ask").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = $("question").value.trim();
+    if (q.length >= 3) ask(q);
+  });
+  $("question").addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("ask").requestSubmit(); }
+  });
+  document.querySelectorAll(".examples button").forEach(b => b.addEventListener("click", () => {
+    $("question").value = b.textContent; ask(b.textContent);
+  }));
+
+  // ---- feedback ----
+  $("feedback").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-helpful]");
+    if (!b || !lastTraceId) return;
+    const buttons = $("feedback").querySelectorAll("button");
+    buttons.forEach(x => x.disabled = true);
+    let note;
+    try {
+      const res = await fetch("/feedback", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trace_id: lastTraceId, helpful: b.dataset.helpful === "true" }),
+      });
+      note = res.ok ? "Feedback saved." : res.status === 503
+        ? "Feedback isn't available: Langfuse isn't configured on this server."
+        : `Feedback could not be saved (error ${res.status}).`;
+      if (res.ok) buttons.forEach(x => x.hidden = true);
+      else buttons.forEach(x => x.disabled = false);
+    } catch {
+      note = "Feedback could not be sent. Check your connection.";
+      buttons.forEach(x => x.disabled = false);
+    }
+    let t = $("feedback").querySelector(".thanks");
+    if (!t) { t = document.createElement("span"); t.className = "thanks"; $("feedback").appendChild(t); }
+    t.textContent = note;
+  });
+})();
+</script>
+</body>
+</html>
