@@ -93,7 +93,8 @@ src/ingest.py          Phase 2: chunk → embed → build the FAISS index
 src/retriever.py       Phase 2: top-k similarity search
 src/rag.py             Phase 3: prompt building + Gemini generation
 src/tracing.py         Phase 3/5: Langfuse helpers (no-op without keys)
-src/api.py             Phase 4: FastAPI app (/health, /query, /feedback)
+src/api.py             Phase 4: FastAPI app (/, /health, /query, /feedback)
+src/static/index.html  Phase 4: the web interface served at /
 src/make_test_set.py   Phase 5: draft test questions from our chunks
 src/evaluate.py        Phase 5: retrieval metrics, LLM-as-a-judge, Langfuse experiments
 src/gcs_sync.py        Phase 6: download the index from Cloud Storage at startup
@@ -105,6 +106,7 @@ deploy/setup_gcp.ps1   Phase 6: one-time Google Cloud setup (PowerShell) — .sh
 deploy/deploy.ps1      Phase 6: upload → build → deploy → smoke test (PowerShell) — .sh for macOS/Linux
 .env.example           template for .env (keys + settings) — .env itself is never committed
 ```
+
 
 ---
 
