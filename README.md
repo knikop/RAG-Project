@@ -10,6 +10,9 @@ request is traced and evaluated in Langfuse, and the API runs on Google Cloud Ru
 — API docs at [`/docs`](https://rag-api-830892801688.northamerica-northeast1.run.app/docs),
 health check at [`/health`](https://rag-api-830892801688.northamerica-northeast1.run.app/health)
 
+**Report:** [`docs/RAG-System-Final-Report.pdf`](docs/RAG-System-Final-Report.pdf) ·
+**Presentation:** [`docs/RAG-System-Presentation.pdf`](docs/RAG-System-Presentation.pdf) ·
+**AI use:** [`AI_USE_DISCLOSURE.md`](AI_USE_DISCLOSURE.md)
 
 **Team:** Kosta Nikopoulos, Kunaal Atchamah
 
@@ -30,8 +33,8 @@ health check at [`/health`](https://rag-api-830892801688.northamerica-northeast1
 11. [Design choices](#design-choices)
 12. [Known limitations](#known-limitations)
 13. [Troubleshooting](#troubleshooting)
-14. [Cleaning up](#cleaning-up)
-
+14. [Cleaning up (optional)](#cleaning-up)
+15. [AI Use Disclosure](#ai-use-disclosure)
 ---
 
 ## Architecture
@@ -70,6 +73,7 @@ question ─▶ embed (gemini-embedding-2, 768 dims) ─▶ FAISS top-k search �
 | Vector store | FAISS `IndexFlatIP` (exact cosine similarity) |
 | Generation | Gemini `gemini-3.5-flash-lite`, temperature 0.2 |
 | API | FastAPI + Uvicorn |
+| Web interface | one HTML page with plain JavaScript, served by the same FastAPI app |
 | Observability + evaluation | Langfuse Cloud (Python SDK v5) |
 | Deployment | Docker, Cloud Build, Artifact Registry, Cloud Storage, Secret Manager, Cloud Run |
 
@@ -105,6 +109,14 @@ requirements-api.txt   runtime-only dependencies (what the Docker image installs
 deploy/setup_gcp.ps1   Phase 6: one-time Google Cloud setup (PowerShell) — .sh for macOS/Linux
 deploy/deploy.ps1      Phase 6: upload → build → deploy → smoke test (PowerShell) — .sh for macOS/Linux
 .env.example           template for .env (keys + settings) — .env itself is never committed
+
+docs/RAG-System-Final-Report.pdf     final project report
+docs/RAG-System-Presentation.pdf     project presentation slides
+docs/report-summary.md               summary of the report
+docs/doc-samples.md                  document samples
+
+README.md              this file
+AI_USE_DISCLOSURE.md   AI-use log: what we asked, what was accepted or rejected, how we verified it
 ```
 
 
@@ -474,7 +486,8 @@ Or delete the whole project in Console → IAM & Admin → Settings → Shut dow
 
 ## AI use disclosure
 
-Parts of this project's code, deployment scripts and documentation were written with the
-help of an AI assistant (Claude, by Anthropic). We reviewed, ran, tested and debugged all of
-it ourselves, collected the document corpus, and wrote and checked the evaluation test set.
-See the report's AI Use Disclosure section for details.
+Parts of this project's code, deployment scripts, web interface and documentation were
+written with the help of an AI assistant (Claude, by Anthropic). We reviewed, ran, tested and
+debugged all of it ourselves, collected the document corpus, and wrote and checked the
+evaluation test set. The full log of what we asked, what we accepted or rejected, and how we
+verified it is in [`AI_USE_DISCLOSURE.md`](AI_USE_DISCLOSURE.md).
